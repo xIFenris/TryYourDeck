@@ -1,26 +1,3 @@
-import "./style.css";
-const app=document.querySelector("#app");let playerLife=20,botLife=20,turn=1;
-const backs=n=>Array.from({length:n},(_,i)=>`<div class="back-card" style="--i:${i}"></div>`).join("");
-const slots=(n,txt)=>Array.from({length:n},(_,i)=>`<div class="ghost-card"><div class="card-art"></div><div class="card-lines"></div><small>${i===0?txt:""}</small></div>`).join("");
-app.innerHTML=`
-<header class="topbar"><div class="brand"><span class="logo">✦</span><div><strong>TryYourDeck</strong><small>Match table · Local prototype</small></div></div><div class="match-info"><span class="online"></span> Match bereit <span class="sep">/</span><b id="turn">Turn ${turn}</b></div><button class="btn quiet" id="reset">⟲ Neustart</button></header>
-<main class="game">
-<section class="opponent-zone">
- <div class="player-bar"><div class="portrait bot">B</div><div class="player-name"><b>Deck-Bot</b><small>Opponent</small></div><div class="life-counter"><button data-life="bot" data-delta="-1">−</button><strong id="bot-life">${botLife}</strong><button data-life="bot" data-delta="1">+</button><small>❤</small></div><div class="mana-dots"><i></i><i></i><i></i><i></i><i></i></div></div>
- <div class="opponent-hand">${backs(5)}<span>5</span></div>
- <div class="battle-row"><div class="side-pile"><div class="deck-back">▤</div><small>DECK <b>60</b></small><div class="grave">◈</div><small>GRAVE <b>0</b></small><div class="grave">◇</div><small>EXILE</small></div><div class="board"><div class="board-label">OPPONENT BATTLEFIELD</div><div class="permanent-row" id="bot-cards">${slots(4,"Bot-Kartenfläche")}</div><div class="land-row"><small>LANDS</small><span class="land-empty">Länder und Mana erscheinen hier</span></div></div></div>
-</section>
-<div class="combat-lane"><span class="swords">⚔</span><div><b>STACK & COMBAT</b><small>Zauber / Angriffe / Blocker</small></div><span class="phase-pill" id="phase">Main Phase</span></div>
-<section class="player-zone">
- <div class="battle-row"><div class="side-pile"><div class="deck-back">▤</div><small>DECK <b>60</b></small><div class="grave">◈</div><small>GRAVE <b>0</b></small><div class="grave">◇</div><small>EXILE</small></div><div class="board"><div class="board-label">YOUR BATTLEFIELD</div><div class="permanent-row" id="player-cards">${slots(4,"Deine Kartenfläche")}</div><div class="land-row"><small>LANDS</small><span class="land-empty">Deine Länder / Manaquellen</span></div></div></div>
- <div class="player-bar"><div class="portrait you">Y</div><div class="player-name"><b>Du</b><small>Player · Physical deck</small></div><div class="life-counter"><button data-life="player" data-delta="-1">−</button><strong id="player-life">${playerLife}</strong><button data-life="player" data-delta="1">+</button><small>❤</small></div><div class="mana-dots"><i></i><i></i><i></i><i></i><i></i></div></div>
- <div class="hand-area"><div class="hand-label">DEINE HAND <span>7 Karten · Platzhalter bis Kameraerkennung</span></div><div class="hand-cards">${backs(7)}</div></div>
-</section>
-<section class="bottom-tools"><div class="panel camera"><div class="panel-title"><div><small>CAMERA / CARD INPUT</small><h2>Smartphone-Kamera</h2></div><span class="tag">WLAN CAM</span></div><div class="camera-view"><span>▣</span><b>Kamera noch nicht verbunden</b><small>Livebild und Karten-Erkennung werden später ergänzt.</small></div><button class="btn action" id="camera-help">Kamera-Setup anzeigen</button><div class="setup hidden" id="setup-note">PC und Handy im selben WLAN. Im nächsten Schritt gibt es eine Handy-Webseite mit Live-Stream und QR-Code-Verbindung.</div></div>
-<div class="panel log-panel"><div class="panel-title"><div><small>DUEL LOG</small><h2>Spielaktionen</h2></div><span class="tag">TEST</span></div><div class="log" id="log"><p><i>Turn 1</i> Tisch bereit. Bot-Regeln sind noch nicht aktiv.</p></div><div class="actions"><button class="btn action" id="next-turn">Zug beenden ↗</button><button class="btn quiet" id="bot-action">Bot-Aktion</button></div></div></section><footer>TryYourDeck <span>Card game inspired interface · Prototype</span></footer></main>`;
-function log(m){const p=document.createElement("p");p.innerHTML=`<i>Turn ${turn}</i> ${m}`;document.querySelector("#log").prepend(p)}
-document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{const who=b.dataset.life,d=+b.dataset.delta;if(who==="player")playerLife+=d;else botLife+=d;document.querySelector("#"+who+"-life").textContent=who==="player"?playerLife:botLife;log((who==="player"?"Du":"Bot")+" Leben "+(d>0?"+":"")+d)});
-document.querySelector("#next-turn").onclick=()=>{turn++;document.querySelector("#turn").textContent="Turn "+turn;document.querySelector("#phase").textContent="Main Phase";log("Du beendest deinen Zug.")};
-document.querySelector("#bot-action").onclick=()=>log("Bot-Aktion ist noch nicht mit einer Regelengine verbunden.");
-document.querySelector("#reset").onclick=()=>{playerLife=botLife=20;turn=1;document.querySelector("#player-life").textContent=playerLife;document.querySelector("#bot-life").textContent=botLife;document.querySelector("#turn").textContent="Turn 1";document.querySelector("#log").innerHTML="<p><i>Turn 1</i> Neues Spiel gestartet.</p>"};
-document.querySelector("#camera-help").onclick=()=>document.querySelector("#setup-note").classList.toggle("hidden");
+import "./styles/main.css";
+import { startApp } from "./app.js";
+startApp();
