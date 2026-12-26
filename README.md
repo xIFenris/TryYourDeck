@@ -14,10 +14,35 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 ## Aktueller Stand
 - Tisch-/Duel-UI-Prototyp mit gegnerischer und eigener Hälfte
 - Lebenspunkte, Zugfortschritt und Aktionslog als einfache Demo
-- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Kartennamen, Bot-Engine und vollständige Magic-Regeln fehlen noch.
+- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Für Kartennamen gibt es einen separaten Scanmodus. Bot-Engine und vollständige Spielregeln fehlen noch.
 
 ## Datenschutz
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
+
+## Lokalen Kartenkatalog einrichten
+
+Nach `npm install` einmal `npm run cards` starten. Das lädt den großen [Scryfall-Datenexport](https://scryfall.com/docs/api/bulk-data) mit den verfügbaren Druckvarianten aller Sprachen. Die App speichert je Oracle-ID einen Eintrag samt Namensvarianten. Kartenseiten, übersetzte Titel und der englische Name sind durchsuchbar, soweit die Quelle sie enthält. Die Ausgabe und Illustration werden dadurch nicht bestimmt.
+
+- Für einen kleineren Download reicht `npm run cards -- --oracle` mit einem Datensatz je Oracle-ID. Dabei fehlen viele übersetzte Namen.
+- Eine eigene Scryfall-Exportdatei kann mit `npm run cards -- "PATH_TO_EXPORT.jsonl.gz"` eingelesen werden. Auch JSON-Arrays, JSONL und gzip werden unterstützt.
+- Für Updates den gewünschten Import erneut starten und den Spieltisch neu laden. Erst ein erfolgreicher Import ersetzt den alten Katalog.
+- Der lokale Index liegt in `local-data/catalog.json`, außerhalb von Git und Build. Er enthält öffentliche Metadaten ohne Bilder und ohne Regeltexte. Die Handykamera hat keinen Zugriff auf den Index.
+- Der Namensabgleich erfolgt lokal beim Scannen oder Tippen. Bei unklarem Ergebnis den Namen korrigieren oder die Trefferliste nutzen. Der Katalog umfasst alle Kartentypen. Die Spielfeldzuordnung unterstützt bisher einseitige Kreaturen.
+
+## Eigene Kartengrafiken und Kartendaten
+
+Nach dem Update einmal `npm install` ausführen. `npm run dev` und `npm run phone` bereiten die Sprachmodelle lokal vor. Das erste Laden kann länger dauern.
+
+1. Im Seitenbereich die Nummer der eigenen Kreatur auswählen und **Kartengrafik und Name** öffnen. Während der Aufnahme pausiert die Bewegungserkennung.
+2. **Ganze Karte im Rahmen** aktiv lassen. Die Karte hochkant nah an die Kamera halten, **Aufnehmen** drücken und den Ausschnitt prüfen. Alternativ ein eigenes zugeschnittenes Bild über **Bild öffnen** wählen. PNG, JPEG oder WebP bis 12 MB sind möglich.
+3. Für Foto und Daten zusammen **Kartenfoto lesen** wählen und den erkannten Namen sowie den lokalen Treffer prüfen. Der automatische Ausschnitt geht von einer klassischen Namenszeile oben links aus. Für das Foto allein **Bild für Nr. … übernehmen** und mit Enter bestätigen. Ein Klick auf die Karte öffnet die Großansicht. Esc schließt sie. Beim Neuladen gehen die Bilder verloren.
+4. Wenn der Bildausschnitt ungeeignet ist, den Bereich öffnen und **Ganze Karte im Rahmen** abwählen. Nur die Namenszeile ohne Manasymbole einrahmen, Sprache auswählen und **Namen lesen** drücken. Den Text prüfen oder selbst eingeben.
+5. Optional **Bei Scryfall suchen** wählen. Erst diese Aktion sendet den Suchtext an [Scryfall](https://scryfall.com/docs/api). Der Dienst erhält dabei die üblichen Verbindungsdaten. Keine Kamerabilder oder Dateien werden an ihn übertragen. Englisch verwendet eine unscharfe Namenssuche, Deutsch eine exakte Suche. Bei Bedarf den englischen Namen eingeben und Englisch wählen.
+6. Treffer prüfen und einer Nummer zuordnen. Das geht zunächst für einseitige Kreaturen. Name und Werte sind unabhängig vom lokalen Foto. Die Ausgabe oder Illustration wird nicht automatisch identifiziert.
+
+Der Prototyp gibt Hinweise zu Einsatzverzögerung, Eile, Verteidiger und Wachsamkeit anhand der [offiziellen Regeln](https://magic.wizards.com/en/rules), insbesondere 302.6, 702.3, 702.10 und 702.20. Der Demo-Angriff lässt Karten mit dem Datenbankmerkmal Wachsamkeit ungetappt. Die Hinweise sperren keinen Angriff. Schlüsselwörter können bedingt sein. Änderungen durch andere Karten, Kontrollwechsel und doppelseitige Karten werden nicht ausgewertet.
+
+Die Texterkennung nutzt [Tesseract.js](https://github.com/naptha/tesseract.js) lokal. Die Softwarelizenz der Bibliothek umfasst keine fremden Kartengrafiken. Eigene Bilder außerhalb des Projektordners aufbewahren. Dieses Projekt ist unabhängig von Wizards of the Coast.
 
 ## Tischkamera testen
 1. Handy über den WLAN-Modus unten koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
@@ -27,7 +52,7 @@ Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets 
 5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
 6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
 
-Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Es gibt keine automatische Kartenidentifikation. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
 
 ## Mehrere Kreaturen mit der Kamera testen
 

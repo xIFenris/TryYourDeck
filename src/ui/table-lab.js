@@ -1,3 +1,5 @@
+import { mountCardSearch } from "./card-search.js";
+import { createCardLookup } from "../services/scryfall.js";
 import { connectCamera } from "../camera/table-camera.js";
 import { createInteractionDispatcher } from "../interaction/interaction-dispatcher.js";
 import { createGestureCandidate } from "../interaction/gesture-recognizer.js";
@@ -33,6 +35,7 @@ export function mountLab(getState, setState) {
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
     <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
     <p>Leere Matte einlernen. Mehrere Karten nebeneinander ins Feld legen und M drücken. Nummern von links nach rechts prüfen. Für Einzelkarten neu kalibrieren.</p>
+    <p id="identity"></p>
     <label>Testkreatur <select id="target"></select></label>
     <section><strong role="status" id="proposal"></strong>
     <div><button id="accept">Enter · Ja</button><button id="reject">Esc · Nein</button>
@@ -59,6 +62,7 @@ export function mountLab(getState, setState) {
   }
 
   function highlight() {
+    search.refresh();
     document.querySelectorAll(".my-card").forEach((card, i) =>
       card.classList.toggle("tracked", !panel.hidden && i === el("target").selectedIndex));
   }
@@ -73,11 +77,11 @@ export function mountLab(getState, setState) {
       highlight();
     }
     const targetId = targeted ? Number(el("target").value) : null;
-    const candidate = { ...event, targetId };
-    const label = labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
+    const candidate = { ...event, targetId: event.targetId ?? targetId };
+    const label = event.picture && !event.identity ? "Foto → Nr. " + event.targetId : event.identity ? event.identity.name + " → Nr. " + event.targetId : labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
     if (applyTableAction(getState(), candidate) === getState()) return clear(label + " – gerade nicht möglich");
     queue.receive(candidate);
-    el("proposal").textContent = (event.source === "camera" ? "Kamera · " : "Test · ") + label + "?";
+    el("proposal").textContent = (event.source === "camera" ? "Kamera · " : (event.identity || event.picture) ? "Zuordnung · " : "Test · ") + label + "?";
     el("accept").disabled = el("reject").disabled = false;
     el("target").disabled = true;
   }
@@ -107,8 +111,9 @@ export function mountLab(getState, setState) {
     button.onclick = () => suggest(simulate(shortcuts[button.dataset.key][0]));
   });
   document.addEventListener("keydown", event => {
-    if (panel.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (document.querySelector("dialog[open]") || panel.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
+    if (event.target.closest("#card-search") && key !== "escape" && el("card-search").open) return;
     if (key === "escape") return clear("Verworfen");
     if (key === "enter" && queue.current()) {
       if (event.target === el("reject") || event.target === el("undo")) return;
@@ -120,7 +125,8 @@ export function mountLab(getState, setState) {
     if (key === "z") return el("undo").click();
     if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));
   });
-  const stop = connectCamera(panel, suggest);
+  const search = mountCardSearch(panel, getState, suggest, createCardLookup());
+  const stop = connectCamera(panel, suggest, search);
   new MutationObserver(() => {
     if (panel.hidden) stop();
     clear();

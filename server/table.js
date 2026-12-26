@@ -1,3 +1,4 @@
+import { serveCatalog } from "./catalog.js";
 import http from "node:http";
 import https from "node:https";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,9 @@ function serve(origin, handler) {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    const desktopPolicy = origin === desktop
+      ? "connect-src 'self' https://api.scryfall.com; script-src 'self' 'wasm-unsafe-eval'; " : "";
+    res.setHeader("Content-Security-Policy", desktopPolicy + "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
     const send = (code, body, type = "text/plain") => {
       res.writeHead(code, { "Content-Type": type });
       res.end(body);
@@ -38,7 +41,11 @@ function serve(origin, handler) {
 }
 
 const receiver = serve(desktop, async (req, send, token, res) => {
+  if (req.method === "GET" && req.url === "/catalog.json") return serveCatalog(res);
   if (req.method === "GET") {
+    if (["/ocr/worker.js", "/ocr/core.js", "/ocr/eng.traineddata.gz", "/ocr/deu.traineddata.gz"].includes(req.url)) {
+      return send(200, readFileSync("dist" + req.url), req.url.endsWith(".js") ? "text/javascript" : "application/octet-stream");
+    }
     if (req.url === "/") return send(200, readFileSync("dist/index.html"), "text/html");
     if (/^\/assets\/[\w-]+\.(js|css)$/.test(req.url)) {
       return send(200, readFileSync("dist" + req.url), req.url.endsWith(".js") ? "text/javascript" : "text/css");

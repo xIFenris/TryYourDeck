@@ -163,3 +163,15 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/recognition/gesture-strip.js` misst nur den reservierten unteren Bildstreifen. Die Kartenerkennung erhält die verbleibende Fläche.
 - `src/interaction/optical-gestures.js` prüft Zeitverlauf, Richtung und Sperrzeit. Nur freigegebene Gesten über den Katalog vorschlagen. Keine Audioaufnahme. Bestätigungspflicht bleibt bestehen.
 - `tests/interaction/optical-gestures.test.js` deckt synthetische Tipp- und Wischbewegungen, Unterbrechungen und Fehltrigger ab.
+
+### Kartendaten, Fotos und Texterkennung
+- `src/camera/card-picture.js` erzeugt lokale Bildausschnitte. `src/ui/card-picture.js` stellt sie dar. Keine Bilddateien in Git, Browser-Speichern oder externen Abfragen ablegen.
+- `scripts/prepare-ocr.js` kopiert ausschließlich Worker, Kern und Sprachmodelle aus installierten Paketen ins ignorierte Verzeichnis `public/ocr/`. `src/recognition/title-box.js` und `title-reader.js` kapseln Ausschnitt und OCR.
+- `src/ui/card-search.js` akzeptiert eine austauschbare Suchfunktion mit Name und Sprache. `src/services/scryfall.js` liefert normalisierte Metadaten ohne Grafiken. Nur nach aktiver Suche einen geprüften Namen an den Anbieter schicken.
+- `src/game/rules/attack-notes.js` hält Regelhinweise getrennt von Darstellung und Datenquelle. `tests/cards/` enthält nur synthetische Beispiele.
+
+### Lokaler Katalog
+- `scripts/update-catalog.js` lädt öffentliche Metadaten oder öffnet eine lokale Exportdatei. `scripts/catalog-import.js` liest den Export stückweise und behält nur freigegebene Felder.
+- `server/catalog.js` liefert ausschließlich den erzeugten Index an den Spieltisch. Keine Freigabe des lokalen Verzeichnisses oder der Exportdateien. `vite.config.js` stellt dieselbe Route im Entwicklungsmodus bereit.
+- `src/services/catalog.js` trennt Namenssuche und Sprachvarianten von Kamera und UI. Datenanbieter getrennt von der Darstellung eigener Bilder halten.
+- In Git nur synthetische Katalogtests. Keine generierten Kataloge, OCR-Modelle, Decks oder Kameraaufnahmen einchecken.

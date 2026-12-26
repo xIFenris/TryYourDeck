@@ -1,3 +1,4 @@
+import { displayPicture } from "./card-picture.js";
 // UI-only rendering. Game state and rules live in src/game/.
 export function renderGame(state) {
   const app = document.querySelector("#app");
@@ -21,6 +22,15 @@ export function renderGame(state) {
  <div class="player-info"><div class="portrait you">Y</div><div><b>You</b><small>Your physical deck</small></div><div class="life"><button data-life="player" data-delta="-1">−</button><strong id="player-life">${state.players.player.life}</strong><button data-life="player" data-delta="1">+</button><span>♥</span></div><div class="mana"><i></i><i></i><i></i><i></i><i></i></div></div>
 </section></main>
 <section class="controls"><div class="camera"><button id="camera-help">Kamera &amp; Gestentest</button></div><div class="game-actions"><div class="log" id="log">${state.log.slice(0,5).map(entry=>`<p><i>Turn ${entry.turn}</i> ${entry.message}</p>`).join("")}</div><button id="bot-action">Bot action</button><button class="next" id="next-turn">End turn ↗</button></div></section><footer>TryYourDeck <span>Prototype · Inspired by digital card battlers</span></footer>`;
+  app.querySelectorAll(".my-card").forEach((element, index) => {
+    const card = state.creatures[index];
+    if (card.picture) return displayPicture(element, card);
+    const identity = card.identity;
+    if (!identity) return;
+    element.title = identity.name + " · " + identity.type + " " + identity.mana;
+    element.querySelector(".stats").textContent = identity.stats;
+    element.querySelector(".namebar").textContent = identity.name;
+  });
 }
 
 function creatureStyle(state, index) {

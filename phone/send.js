@@ -27,7 +27,7 @@ async function start() {
   button.disabled = true;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 640 } }
+      audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }
     });
     if (stopped) return stream.getTracks().forEach(track => track.stop());
     video.srcObject = stream;
@@ -41,12 +41,17 @@ async function start() {
     button.onclick = () => stop();
     button.disabled = false;
     info.textContent = "Verbunden · Seite offen und Bildschirm aktiv lassen.";
-    canvas.width = 480;
-    canvas.height = Math.round(480 * video.videoHeight / video.videoWidth);
+    canvas.width = Math.min(video.videoWidth, 960, Math.round(1200 * video.videoWidth / video.videoHeight));
+    canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
     while (!stopped) {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const frame = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .82));
       if (stopped) break;
+      if (frame?.size > 250000) {
+        canvas.width = Math.floor(canvas.width * .8);
+        canvas.height = Math.floor(canvas.height * .8);
+        continue;
+      }
       if (!frame || !(await post("/frame", sender, frame)).ok) return stop();
       await new Promise(resolve => setTimeout(resolve, 85));
     }

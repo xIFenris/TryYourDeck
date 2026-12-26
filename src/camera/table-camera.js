@@ -1,3 +1,5 @@
+import { pictureBox } from "./card-picture.js";
+import { titleBox } from "../recognition/title-box.js";
 import { readStrip } from "../recognition/gesture-strip.js";
 import { createOpticalGestures } from "../interaction/optical-gestures.js";
 import { openPhoneLink } from "./phone-link.js";
@@ -6,7 +8,7 @@ import { createFieldTracker } from "../recognition/field-tracker.js";
 import { createTableTracker } from "../recognition/table-tracker.js";
 import { createInteractionEvent } from "../interaction/interaction-events.js";
 
-export function connectCamera(panel, onCandidate) {
+export function connectCamera(panel, onCandidate, search) {
   const find = id => panel.querySelector("#" + id);
   const video = document.createElement("video");
   video.muted = video.playsInline = true;
@@ -65,10 +67,32 @@ export function connectCamera(panel, onCandidate) {
     status("Kamera aus");
   }
 
+  const full = find("full-card");
+  full.onchange = () => {
+    find("photo").disabled = !full.checked;
+    find("read-title").textContent = full.checked ? "Kartenfoto lesen" : "Namen lesen";
+  };
+  full.onchange();
+  find("photo").onclick = () => search.capture(remote || video);
+  find("read-title").onclick = () => {
+    if (!full.checked) return search.scan(() => remote || video);
+    if (find("draft").hidden) search.capture(remote || video);
+    if (!find("draft").hidden) search.scan(() => find("draft"), true);
+  };
+
   function sample(calibrate = false) {
     if (!remote && video.readyState < 2) return;
     const { width, height } = canvas;
     ctx.drawImage(remote || video, 0, 0, width, height);
+    if (find("card-search").open) {
+      ctx.strokeStyle = "#81d2b3";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(...(full.checked ? pictureBox : titleBox)(width, height));
+      ctx.lineWidth = 1;
+      gestures.reset(performance.now());
+      status(full.checked ? "Ganze Karte hochkant einrahmen" : "Nur die Namenszeile einrahmen");
+      return;
+    }
     const frame = ctx.getImageData(0, 0, width, height).data;
     if (calibrate) {
       background = frame;
