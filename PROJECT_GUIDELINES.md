@@ -86,3 +86,48 @@ Dazu gehören insbesondere:
 - `npm run build` vor einem fertigen Commit ausführen.
 - README dokumentiert Start, Funktionen, bekannte Grenzen und nächste Schritte.
 - Keine Behauptung über getestete Builds/Tests, solange sie nicht tatsächlich ausgeführt wurden.
+
+
+## Bedienkonzept: kamera- und gestenorientiert (Produktanforderung)
+TryYourDeck soll möglichst ohne Maus bedienbar sein. Die Kamera soll normale Spielhandlungen und bewusst ausgeführte Gesten unterscheiden und nur bestätigte, eindeutige Ereignisse in Aktionen umsetzen.
+
+### Erkennung von Spielhandlungen
+- Karten aus der Hand aufs Spielfeld bewegen: als Karten-Ausspielen erkennen; vor Ausführung Karte/Zone visuell markieren.
+- Karte drehen/tappen: Tap-/Untap-Zustand erkennen und protokollieren.
+- Karte vom Deck/oberem Kartenstapel zur Hand bewegen: Ziehen erkennen und Hand-/Bibliothekszähler aktualisieren.
+- Kartenbewegungen zunächst nur als Ereignisvorschläge erfassen; bei unsicherer Erkennung keine automatische Regelaktion auslösen.
+- Bewegungserkennung und Gestenbefehle müssen getrennte Pipelines sein, um Fehltrigger zu vermeiden.
+
+### Vorgesehene Gesten (erste Version)
+| Geste | Gewünschte Aktion | Sicherheits-/Bestätigungsregel |
+| --- | --- | --- |
+| Zweimal auf den Tisch/die Spielfläche klopfen | Battle Phase beginnen | Nur bei gültigem Phasenwechsel; UI zeigt Phase an |
+| Hand deutlich nach außen strecken oder über die Spielfläche wischen | Zug beenden | Vorläufig Bestätigungsanzeige; nicht bei normalem Kartenhandling auslösen |
+| Kreatur/Karte nach vorne ziehen | Angriff deklarieren / Angreifer auswählen | Karte muss als eigene Kreatur auf dem Battlefield erkannt sein |
+| Einmal klopfen | Angriff bestätigen | Nur wenn eine Angriffsauswahl offen ist; sonst kein Spielbefehl |
+
+### Gesten- und Bewegungserkennung entwickeln
+- Zunächst mit Platzhalter-Erkennung und synthetischen Testereignissen arbeiten; keine echte Kamera-/Personenaufnahme ins Repository legen.
+- Später freiwillige Beispielaufnahmen lokal und außerhalb Git speichern, mit klarer Einwilligung und möglichst ohne Gesicht/Audio.
+- Trainings-/Testclips niemals ungeprüft committen. Im Repo nur anonymisierte Metadaten, Labels, kleine synthetische Beispiele oder Platzhalter wie `<GESTURE_SAMPLE_LOCAL_ONLY>`.
+- Gestenbeispiele bekommen IDs, Label, Start-/Endzeit, Blickwinkel, Konfidenz und erwartetes Ereignis; reale personenbezogene Inhalte werden nicht in Labels/Dateinamen dokumentiert.
+- Kalibrierung pro Benutzer und Licht-/Kameraposition soll später möglich sein; keine Rohvideos standardmäßig speichern.
+- Ein Erkennungsmodell muss Konfidenzschwellen, Cooldown, eindeutige Zustände und Abbruch-/Undo-Möglichkeit haben.
+- Wichtige oder irreversible Aktionen (Zug beenden, Angriffe bestätigen) müssen visuell angekündigt und bei niedriger Konfidenz bestätigt werden.
+
+### Gestenmodul-Zielstruktur
+```
+src/
+├── interaction/
+│   ├── gesture-recognizer.js   # Geste aus Tracking-/Bewegungsdaten erkennen
+│   ├── gesture-map.js          # Geste -> abstrakter Intent
+│   ├── action-confirmation.js   # Sicherheit, Bestätigung, Undo/Abbruch
+│   └── interaction-events.js   # Gemeinsames Eventformat
+├── recognition/
+│   ├── card-reader.js           # Karten/Objekte erkennen
+│   ├── card-motion.js           # Ziehen, Tappen, Angreifen als Bewegungsereignisse
+│   └── mapping.js                # Erkennung -> Game-Intent, keine Regelprüfung
+└── tests/
+    ├── fixtures/                 # Synthetische Ereignisse / Platzhalter
+    └── interaction/              # Tests für Gesten und Fehltrigger
+```
