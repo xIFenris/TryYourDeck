@@ -13,7 +13,7 @@ export function mountDeckDialog(onStart) {
       <p><label><input id="guided" type="checkbox"> Geführte Partie · beide Listen nötig · Kampf und mehrere Kreaturen pro Zug</label>
       <select id="first" disabled aria-label="Startspieler"><option value="player">Du beginnst</option><option value="bot">Bot beginnt</option></select></p>
       <label><input id="practice" type="checkbox" checked> Bot-Training · nach deinem Zug ziehen, ein Standardland und bis zu eine Kreatur spielen</label>
-      <p><label><input id="sparring" type="checkbox"> Kampftraining mit Bot · Ein Blocker pro Angreifer, nur feste Kampfwerte. Eile, Wachsamkeit und Verteidiger werden vereinfacht berücksichtigt.</label></p>
+      <p><label><input id="sparring" type="checkbox"> Kampftraining mit Bot · Ein Blocker pro Angreifer, nur feste Kampfwerte. Flugfähigkeit, Reichweite, Eile, Wachsamkeit und Verteidiger werden vereinfacht berücksichtigt.</label></p>
       <p id="deck-status" role="status">Lokaler Katalog wird geladen …</p>
       <button type="submit" disabled>Neuen Decktest starten</button>
     </form>`;

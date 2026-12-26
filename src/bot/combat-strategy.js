@@ -16,14 +16,21 @@ export function outcome(attackers, blocks) {
 const value = unit => 1 + unit.power + unit.health / 2;
 const loss = units => units.reduce((total, unit) => total + value(unit), 0);
 
+const airGuard = unit => Boolean(unit.flying || unit.reach);
+export function canBlock(attacker, blocker) {
+  return !blocker.tapped && (!attacker.flying || airGuard(blocker));
+}
+
 export function planBlocks(attackers, defenders, life) {
-  const available = defenders.filter(unit => !unit.tapped);
+  const available = defenders.filter(unit => !unit.tapped)
+    .sort((a,b)=>Number(airGuard(a))-Number(airGuard(b)));
   const blocks = new Map();
   let incoming = attackers.reduce((n, unit) => n + unit.power, 0);
   const threats = [...attackers].sort((a,b) => b.power - a.power);
   for (const unit of threats) {
     let best = -1, score = 0;
     available.forEach((blocker, index) => {
+      if (!canBlock(unit,blocker)) return;
       const kills = blocker.power >= unit.health;
       const dies = unit.power >= blocker.health;
       const prevented = incoming >= life ? 10000 : unit.power;
@@ -43,8 +50,15 @@ export function planBlocks(attackers, defenders, life) {
 
 function counterDamage(enemies, guards) {
   // Opposing units can ready on their next turn. Assume one guard per threat.
-  const powers = enemies.filter(unit => !unit.defender).map(unit => unit.power).sort((a,b) => b-a);
-  return powers.slice(guards.length).reduce((total, n) => total+n, 0);
+  let air = guards.filter(airGuard).length;
+  let ground = guards.length - air;
+  let damage = 0;
+  for (const unit of enemies.filter(u=>!u.defender).sort((a,b)=>b.power-a.power)) {
+    if (!unit.flying && ground) ground--;
+    else if (air) air--;
+    else damage += unit.power;
+  }
+  return damage;
 }
 
 export function planAttack(team, enemies, ownLife, enemyLife) {

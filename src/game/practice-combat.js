@@ -1,4 +1,4 @@
-import { outcome, planAttack, planBlocks } from "../bot/combat-strategy.js";
+import { canBlock, outcome, planAttack, planBlocks } from "../bot/combat-strategy.js";
 
 export function publicUnits(state, side) {
   const bot = side === "bot";
@@ -9,6 +9,7 @@ export function publicUnits(state, side) {
     const [power, health] = card.stats.split("/").map(Number);
     return [{
       id: bot ? index : item.id, name: card.name, power, health, tapped: Boolean(item.tapped),
+      flying:!!card.flying, reach:!!card.reach,
       defender: card.defender, vigilance: card.vigilance, sick: item.entered === state.turn && !card.haste
     }];
   });
@@ -46,6 +47,8 @@ export function previewCombat(state, choices) {
     const blocker = defenders.find(unit => unit.id === b);
     if (!blocker || used.has(b) || blocks.has(a) || !ids.includes(a)) return null;
     used.add(b);
+    const attacker = attackers.find(unit=>unit.id === a);
+    if (!attacker || !canBlock(attacker,blocker)) return null;
     blocks.set(a,blocker);
   }
   return { attackers, defenders, blocks, defending, ...outcome(attackers, blocks) };

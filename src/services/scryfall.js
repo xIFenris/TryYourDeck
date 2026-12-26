@@ -30,6 +30,8 @@ export function normalizeCard(raw) {
     creature: !raw.card_faces && /\bCreature\b/.test(raw.type_line.split(" — ")[0]),
     mana: String(raw.mana_cost ?? ""),
     stats: raw.power != null && raw.toughness != null ? raw.power + "/" + raw.toughness : "",
+    flying: keywords.includes("Flying"),
+    reach: keywords.includes("Reach"),
     haste: keywords.includes("Haste"),
     defender: keywords.includes("Defender"),
     vigilance: keywords.includes("Vigilance")

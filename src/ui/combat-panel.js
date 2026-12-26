@@ -1,7 +1,9 @@
+import { canBlock } from "../bot/combat-strategy.js";
 import { previewCombat, resolveCombat } from "../game/practice-combat.js";
 
 function describe(unit) {
-  return unit.name + " " + unit.power + "/" + unit.health;
+  return unit.name + " " + unit.power + "/" + unit.health +
+    (unit.flying ? " · Flugfähigkeit" : unit.reach ? " · Reichweite" : "");
 }
 
 export function mountCombat(state, setState) {
@@ -21,7 +23,7 @@ export function mountCombat(state, setState) {
     if (botAttacks) {
       const field = document.createElement("select");
       field.add(new Option("Durchlassen",""));
-      for (const unit of defenders) field.add(new Option("Nr. " + unit.id + " · " + describe(unit),unit.id));
+      for (const unit of defenders) if (canBlock(attacker,unit)) field.add(new Option("Nr. " + unit.id + " · " + describe(unit),unit.id));
       fields.set(attacker.id,field);
       field.onchange = show;
       row.append(field);

@@ -85,3 +85,28 @@ test("player needs known stats and an eligible unit, lethal damage ends the exer
   assert.equal(next.players.bot.life,0);
   assert.equal(endTurn(next),next);
 });
+
+test("flying restricts bot blocks and reach does not grant evasion",()=>{
+  const flyer = unit(1,3,3,{flying:true});
+  const ground = unit(2,4,4);
+  const reach = unit(3,4,4,{reach:true});
+  assert.equal(planBlocks([flyer],[ground],1).size,0);
+  assert.equal(planBlocks([flyer],[ground,reach],1).get(1),reach);
+  assert.equal(planBlocks([reach],[ground],1).get(3),ground);
+  assert.deepEqual(planAttack([flyer],[ground],20,3),[1]);
+});
+
+test("preview and resolution reject ground blockers against flight",()=>{
+  const state = board();
+  state.botDeck.field = [card("3/3",{flying:true})];
+  state.creatures = [{id:1,identity:card("4/4")},{id:2,identity:card("1/4",{reach:true})},
+    {id:3,identity:card("4/4",{flying:true})},{id:4,tapped:true,identity:card("4/4",{reach:true})}];
+  state.phase = "BOT_BLOCKS";
+  state.combat = {side:"bot",ids:[0],pairs:[]};
+  assert.equal(previewCombat(state,[[0,1]]),null);
+  assert.equal(resolveCombat(state,[[0,1]]),state);
+  assert.equal(previewCombat(state,[[0,4]]),null);
+  assert.equal(previewCombat(state,[[0,2]]).damage,0);
+  assert.equal(previewCombat(state,[[0,3]]).damage,0);
+  assert.equal(previewCombat(state,[]).damage,3);
+});
