@@ -18,3 +18,16 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 
 ## Datenschutz
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
+
+## Kamera-/Gestensteuerung (geplant)
+Ziel ist eine weitgehend mausfreie Bedienung. Die erste Gestenliste und die Sicherheitsregeln stehen in `PROJECT_GUIDELINES.md`. Aktuell existieren nur Platzhalter-Mappings, keine echte Kamera-/KI-Erkennung.
+
+- Doppelklopfen → Battle Phase
+- Hand nach außen strecken / Wischbewegung → Zug beenden (Bestätigung vorgesehen)
+- Kreatur nach vorne ziehen → Angreifer auswählen
+- Einmal klopfen → Angriff bestätigen, nur bei offener Angriffsauswahl
+- Karten aus Hand aufs Feld bewegen → Ausspielen
+- Karte drehen → Tappen/Enttappen
+- Deckkarte in Hand bewegen → Ziehen
+
+Beispiel-Sample-Metadaten liegen als synthetische Vorlage in `tests/fixtures/gesture-samples.example.json`. Reale Aufnahmen bleiben lokal außerhalb Git; niemals private Kameraaufnahmen committen.
