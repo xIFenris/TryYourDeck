@@ -10,6 +10,7 @@ export function mountDeckDialog(onStart) {
       <p>Listen bleiben in diesem Tab. Leere Seiten verwenden die Demo. Ein neuer Test setzt den Tisch zurück.</p>
       <div class="deck-lists"></div>
       <label><input id="practice" type="checkbox" checked> Bot-Training · nach deinem Zug ziehen, ein Standardland und bis zu eine Kreatur spielen</label>
+      <p><label><input id="sparring" type="checkbox"> Kampftraining mit Bot · Ein Blocker pro Angreifer, nur feste Kampfwerte. Eile, Wachsamkeit und Verteidiger werden vereinfacht berücksichtigt.</label></p>
       <p id="deck-status" role="status">Lokaler Katalog wird geladen …</p>
       <button type="submit" disabled>Neuen Decktest starten</button>
     </form>`;
@@ -17,6 +18,9 @@ export function mountDeckDialog(onStart) {
   const form = dialog.querySelector("form");
   const submit = form.querySelector("[type=submit]");
   const status = form.querySelector("#deck-status");
+  form.querySelector("#practice").onchange = event => {
+    form.querySelector("#sparring").disabled = !event.target.checked;
+  };
   const drafts = {};
   let catalog;
   function validate() {
@@ -83,7 +87,7 @@ export function mountDeckDialog(onStart) {
     validate();
     if (submit.disabled) return;
     dialog.close();
-    onStart({ player:drafts.player.deck, bot:drafts.bot.deck, practice:form.querySelector("#practice").checked });
+    onStart({ player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
   };
   form.querySelector("#cancel-decks").onclick = () => dialog.close();
   return async () => {

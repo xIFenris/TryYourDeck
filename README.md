@@ -128,6 +128,18 @@ Im Deckdialog eine Bot-Liste laden und das Häkchen **Bot-Training** gesetzt las
 
 Der Bot macht seine Länder wieder verfügbar, zieht und wählt bis zu ein Standardland und eine bezahlbare Kreatur. Er bevorzugt die teuerste bezahlbare Option. Die Planung nutzt nur seine eigene Hand und seine Länder. Bereits ausgegebene Ressourcen sind mit ↷ markiert. Ist kein Ziehen mehr möglich, endet der Decktest.
 
-Vor einer Kreatur pausiert der Test. Eigene Reaktionen am Tisch abwickeln. **R** oder **Verrechnen** legt die Kreatur ins Spiel, **Neutralisiert** legt sie auf den Bot-Friedhof. Danach die eigenen physischen Karten prüfen und gegebenenfalls enttappen.
+Vor einer Kreatur pausiert der Test. Eigene Reaktionen am Tisch abwickeln. **R** oder **Verrechnen** legt die Kreatur ins Spiel, **Neutralisiert** legt sie auf den Bot-Friedhof. Nach dem Bot-Zug die eigenen physischen Karten prüfen und gegebenenfalls enttappen.
 
-Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen, Fähigkeiten, Angriffe, Blocker und automatisches Abwickeln von Reaktionen fehlen. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.
+Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen und automatisches Abwickeln von Reaktionen fehlen. Angriffe und Blocks sind optional im Kampftraining verfügbar. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.
+
+## Optionales Kampftraining
+
+Unter **Decks** eine Bot-Liste laden und **Bot-Training** sowie **Kampftraining** aktivieren. Verwende einfache Kreaturen mit festen Zahlenwerten. Ordne deinen eigenen Kreaturen einen Namen aus dem Katalog zu. Ohne eindeutige Stärke und Widerstandskraft nehmen sie nicht teil.
+
+- Dein Angriff beginnt mit B und Enter. Wähle je Angreifer die passende Nummer und drücke A und Enter oder ziehe eine zugeordnete Karte vor und bestätige. K und Enter schließen die Auswahl ab. Der Bot zeigt seine Blocks.
+- Beende deinen Zug mit W und Enter. Nach dem Ausspielen oder Neutralisieren wählt der Bot seine Angreifer. Stelle deine Verteidiger in den Auswahllisten ein. Der Standard ist Durchlassen.
+- Prüfe die Lebenspunkte und Verluste. **R** bestätigt den Schaden. Entferne verlorene physische Karten selbst. Bei geänderten Spalten die Karten erneut mit M zuordnen. Bei null oder weniger Leben durch Kampfschaden endet der Test.
+
+Die Strategie prüft bis acht einsatzbereite Kreaturen alle Angriffsgruppen. Bei größeren Feldern betrachtet sie die stärkste Kreatur, die stärkere Hälfte und die gesamte Gruppe. Sie schätzt mögliche Blocks, Verluste und Gegenangriffe. Für Blocks werden die stärksten Angreifer zuerst betrachtet. Die Schätzung kann bessere Züge übersehen.
+
+Grenzen des Trainings sind ein Blocker pro Angreifer, gleichzeitiger Schaden und feste Werte. Eile, Verteidiger und Wachsamkeit werden vereinfacht aus dem Katalog gelesen. Flugfähigkeit, Trampelschaden, Erstschlag, Marken, variable Werte, Auslöser, Reaktionszauber und weitere Sonderregeln werden im Kampf nicht simuliert.

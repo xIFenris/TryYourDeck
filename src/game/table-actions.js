@@ -1,8 +1,9 @@
+import { publicUnits, startPlayerCombat } from "./practice-combat.js";
 import { endTurn } from "./actions.js";
 
 // Each slot represents one of the player's demo creatures. No card identity inferred.
 export function applyTableAction(state, { intent, targetId, identity, picture }) {
-  if (state.phase === "BOT_EMPTY" || state.phase === "BOT_RESPONSE") return state;
+  if (state.phase.startsWith("BOT_")) return state;
   const player = state.players.player;
   const card = state.creatures.find(item => item.id === targetId);
   const selected = state.attackers.includes(targetId);
@@ -27,9 +28,9 @@ export function applyTableAction(state, { intent, targetId, identity, picture })
       return update(counts({ libraryCount: player.libraryCount - 1, handCount: player.handCount + 1 }), "Karte gezogen");
     case "PLAY_CARD": {
       if (!player.handCount || state.phase !== "MAIN_PHASE") return state;
-      const id = state.creatures.length + 1;
+      const id = state.nextCreatureId ?? ((state.creatures.at(-1)?.id ?? 0) + 1);
       return update({
-        ...counts({ handCount: player.handCount - 1 }),
+        ...counts({ handCount: player.handCount - 1 }), nextCreatureId:id+1,
         creatures: [...state.creatures, { id, tapped: false, entered: state.turn }]
       }, "Demo-Kreatur " + id + " ausgespielt");
     }
@@ -46,9 +47,12 @@ export function applyTableAction(state, { intent, targetId, identity, picture })
       return update({ phase: "COMBAT" }, "Kampfphase begonnen");
     case "DECLARE_ATTACKER":
       if (state.phase !== "COMBAT" || !card || card.tapped || selected) return state;
+      if (state.botDeck?.sparring && !publicUnits(state,"player").some(unit =>
+        unit.id === targetId && !unit.sick && !unit.defender)) return state;
       return update({ attackers: [...state.attackers, targetId] }, "Angreifer " + targetId + " ausgewählt");
     case "CONFIRM_ATTACK":
       if (state.phase !== "COMBAT" || !state.attackers.length) return state;
+      if (state.botDeck?.sparring) return startPlayerCombat(state);
       return update({
         creatures: state.creatures.map(item => state.attackers.includes(item.id) && !item.identity?.vigilance ? { ...item, tapped: true } : item),
         attackers: [], phase: "ATTACKING"

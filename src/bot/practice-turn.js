@@ -1,14 +1,13 @@
+import { startBotCombat, finishPractice } from "../game/practice-combat.js";
 import { drawForBot } from "../decks/session.js";
 import { planMain } from "./strategy.js";
 
 function finish(state) {
-  const turn = state.turn + 1;
-  return { ...state, turn, phase:"MAIN_PHASE", attackers:[],
-    log:[{turn, message:"Du bist am Zug. Physische Karten prüfen und enttappen."}, ...state.log] };
+  return state.botDeck.sparring ? startBotCombat(state) : finishPractice(state);
 }
 
 export function beginPracticeTurn(state) {
-  if (!state.botDeck?.practice || state.phase === "BOT_RESPONSE" || state.phase === "BOT_EMPTY") return state;
+  if (!state.botDeck?.practice || state.phase.startsWith("BOT_")) return state;
   if (!state.botDeck.library.length) {
     return { ...state, phase:"BOT_EMPTY", log:[{turn:state.turn, message:"Bot kann nicht ziehen. Decktest beendet."}, ...state.log] };
   }
@@ -23,7 +22,7 @@ export function beginPracticeTurn(state) {
   }
   const hand = deck.hand.filter((_,i) => i !== land?.index && i !== spell?.index);
   const bot = { ...drawn.players.bot, handCount:hand.length };
-  const botDeck = { ...deck, hand, lands };
+  const botDeck = { ...deck, hand, lands, field:deck.field.map(card => ({...card,tapped:false})) };
   const next = { ...drawn, attackers:[], botDeck, players:{...drawn.players,bot}, log };
   if (!spell) return finish(next);
   for (const i of spell.cost) lands[i].tapped = true;
@@ -36,7 +35,8 @@ export function resolvePracticeTurn(state, countered = false) {
   const deck = state.botDeck;
   if (state.phase !== "BOT_RESPONSE" || !deck?.pending) return state;
   const zone = countered ? "graveyard" : "field";
-  const botDeck = { ...deck, [zone]: [...deck[zone], deck.pending], pending:null };
+  const moved = countered ? deck.pending : {...deck.pending, entered:state.turn};
+  const botDeck = { ...deck, [zone]: [...deck[zone], moved], pending:null };
   const bot = { ...state.players.bot, graveyardCount:botDeck.graveyard.length };
   const message = countered ? "Als neutralisiert markiert." : "Bot-Kreatur im Spiel.";
   return finish({ ...state, botDeck, players:{...state.players,bot}, log:[{turn:state.turn,message},...state.log] });

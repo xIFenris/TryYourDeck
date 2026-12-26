@@ -18,7 +18,7 @@ export function renderGame(state) {
 <div class="middle"><div class="flare"></div><div class="stack-label">THE STACK <small>Combat · Spells · Triggers</small></div><div class="phase" id="phase">${state.phase.replace("_", " ")}</div></div>
 <section class="player">
  <div class="player-battlefield"><div class="my-creatures">${cards(state.creatures.length,"my-card")}</div><div class="my-lands">${cards(state.playerDeck ? 0 : 4,"my-land")}</div><div class="row-title">YOUR BATTLEFIELD</div></div>
- <div class="my-zones"><div class="my-grave"><div class="mini-pile">◈</div><small>GRAVEYARD</small></div><div class="my-library"><div class="back-stack">${state.players.player.libraryCount}</div><small>LIBRARY</small></div></div>
+ <div class="my-zones"><div class="my-grave"><div class="mini-pile">${state.players.player.graveyardCount}</div><small>GRAVEYARD</small></div><div class="my-library"><div class="back-stack">${state.players.player.libraryCount}</div><small>LIBRARY</small></div></div>
  <div class="my-hand-label">YOUR HAND <span>${state.players.player.handCount} cards</span></div><div class="my-hand">${cards(state.players.player.handCount,"hand-card")}</div>
  <div class="player-info"><div class="portrait you">Y</div><div><b>You</b><small>Your physical deck</small></div><div class="life"><button data-life="player" data-delta="-1">−</button><strong id="player-life">${state.players.player.life}</strong><button data-life="player" data-delta="1">+</button><span>♥</span></div><div class="mana"><i></i><i></i><i></i><i></i><i></i></div></div>
 </section></main>
@@ -26,6 +26,7 @@ export function renderGame(state) {
   renderBotField(state.botDeck, state.phase);
   app.querySelectorAll(".my-card").forEach((element, index) => {
     const card = state.creatures[index];
+    element.dataset.slot = card.id;
     if (card.picture) return displayPicture(element, card);
     const identity = card.identity;
     if (!identity) return;

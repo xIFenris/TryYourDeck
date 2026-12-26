@@ -18,7 +18,7 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 .my-card.tapped {transform:rotate(90deg) scale(.8)}
 .my-card.attacker {transform:translateY(-18px);box-shadow:0 0 20px #ffae46}
 .my-creatures {counter-reset:slot}
-.my-card::after {counter-increment:slot;content:counter(slot);position:absolute;top:3px;left:3px;background:#131918;color:white;border-radius:50%;padding:2px 6px;font:12px system-ui}
+.my-card::after {counter-increment:slot;content:attr(data-slot);position:absolute;top:3px;left:3px;background:#131918;color:white;border-radius:50%;padding:2px 6px;font:12px system-ui}
 @media(max-width:1050px) {
   body:has(#lab:not([hidden])) {display:block}
   #lab {max-width:480px;margin:auto}

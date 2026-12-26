@@ -8,3 +8,8 @@
 #bot-response strong {display:block;margin-top:8px;font-size:18px}
 #bot-response button {border:none;border-radius:6px;padding:9px 12px;background:#394441;color:white;cursor:pointer}
 #bot-response #resolve {background:#8ad6b7;color:#10271e}
+.combat-panel .pairings {max-height:210px;overflow:auto;margin-top:8px}
+.combat-panel label {display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border-top:1px solid #46544b;padding:8px 0}
+.combat-panel select {max-width:52%;border:1px solid #52695d;border-radius:6px;color:#dcf6e8;background:#21342c;padding:6px}
+.combat-panel button:disabled {opacity:.4}
+.practice-row .bot-creature.spent {transform:rotate(90deg) scale(.8)}

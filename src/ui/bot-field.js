@@ -1,3 +1,4 @@
+import { mountCombat } from "./combat-panel.js";
 import { resolvePracticeTurn } from "../bot/practice-turn.js";
 
 export function renderBotField(deck, phase) {
@@ -21,7 +22,7 @@ export function renderBotField(deck, phase) {
   indicator.textContent = deck.pending ? "Reaktion möglich" : "Bot-Training";
   document.querySelector("#bot-action").hidden = true;
   const button = document.querySelector("#next-turn");
-  button.disabled = Boolean(deck.pending || phase === "BOT_EMPTY");
+  button.disabled = phase.startsWith("BOT_");
   if (deck.pending) {
     const response = document.createElement("section");
     response.id = "bot-response";
@@ -33,6 +34,7 @@ export function renderBotField(deck, phase) {
 }
 
 export function bindBotResponse(getState, setState) {
+  if (getState().phase === "BOT_BLOCKS") return mountCombat(getState(), setState);
   const resolve = document.querySelector("#resolve");
   if (!resolve) return;
   resolve.onclick = () => setState(resolvePracticeTurn(getState()));

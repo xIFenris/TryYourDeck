@@ -111,11 +111,12 @@ export function mountLab(getState, setState) {
     button.onclick = () => suggest(simulate(shortcuts[button.dataset.key][0]));
   });
   document.addEventListener("keydown", event => {
-    if (document.querySelector("dialog[open]") || panel.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (document.querySelector("dialog[open]") || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
-    if (key === "r" && !event.target.matches("input,select,textarea")) {
+    if (key === "r" && !event.target.matches("input,textarea") && (!event.target.matches("select") || event.target.closest(".combat-panel"))) {
       return document.querySelector("#resolve")?.click();
     }
+    if (panel.hidden) return;
     if (event.target.closest("#card-search") && key !== "escape" && el("card-search").open) return;
     if (key === "escape") return clear("Verworfen");
     if (key === "enter" && queue.current()) {

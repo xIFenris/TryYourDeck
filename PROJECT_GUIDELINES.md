@@ -184,3 +184,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/bot/strategy.js` plant ausschließlich aus Bot-Hand und offenen Ressourcen. Keine Spielerhand, Kamera oder Bibliotheksreihenfolge an die Planung reichen.
 - `src/bot/practice-turn.js` verwaltet Zug, Kosten und offene Reaktion. Solange die Antwort aussteht, dürfen Zugende und Kameravorschläge keinen weiteren Zug auslösen.
 - `src/ui/bot-field.js` und `src/styles/bot.css` zeigen nur offene Karten. Tests in `tests/cards/bot.test.js` überprüfen Ressourcen, verdeckte Daten und den Übergang zwischen Zügen.
+
+### Kampftraining
+- `src/bot/combat-strategy.js` arbeitet nur mit öffentlichen Kampfwerten und Lebenspunkten. Die Suchbreite auf großen Feldern begrenzen. Keine Netzaufrufe und kein Zugriff auf verdeckte Informationen.
+- `src/game/practice-combat.js` prüft die Blockerauswahl und berechnet die Vorschau. Schaden erst nach Bestätigung anwenden. Karteninstanzen bei Verlusten getrennt behandeln.
+- `src/ui/combat-panel.js` zeigt die Vorschau und Blockerwahl. `tests/cards/combat.test.js` prüft Strategie, Kartenverluste und gesperrte Doppelaktionen.

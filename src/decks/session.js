@@ -15,7 +15,7 @@ export function startDeckSession(decks, random = Math.random) {
       const j = Math.floor(random() * (i+1));
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
-    state.botDeck = { practice:Boolean(decks.practice), field:[], lands:[], graveyard:[], pending:null, hand: cards.slice(0,7), library: cards.slice(7) };
+    state.botDeck = { practice:Boolean(decks.practice), sparring:Boolean(decks.practice && decks.sparring), field:[], lands:[], graveyard:[], pending:null, hand: cards.slice(0,7), library: cards.slice(7) };
     state.players.bot.handCount = 7;
     state.players.bot.libraryCount = cards.length - 7;
   }
