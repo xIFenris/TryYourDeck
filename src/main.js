@@ -1,83 +1,24 @@
 import "./style.css";
-
-const app = document.querySelector("#app");
-let playerLife = 20;
-let botLife = 20;
-let turn = 1;
-
-app.innerHTML = `
-  <header class="topbar">
-    <div class="brand"><span class="spark">✦</span><div><strong>TryYourDeck</strong><small>Magic test table</small></div></div>
-    <div class="status"><span class="dot"></span> Local prototype <span class="divider">•</span> Turn <b id="turn">${turn}</b></div>
-    <button class="btn btn-ghost" id="reset">Neues Spiel</button>
-  </header>
-  <main>
-    <section class="opponent">
-      <div class="player-label"><div class="avatar bot">B</div><div><strong>Deck-Bot</strong><small>Virtueller Gegner</small></div></div>
-      <div class="zones">
-        <div class="zone"><small>Bibliothek</small><div class="deck-stack">▤</div><b>60</b></div>
-        <div class="zone"><small>Hand</small><div class="hand-count">▱ ▱ ▱ ▱ ▱</div><b>5 Karten</b></div>
-        <div class="zone"><small>Friedhof</small><div class="empty-pile">—</div><b>0</b></div>
-      </div>
-      <div class="life-panel"><small>LEBEN</small><div><button class="life-btn" data-life="bot" data-delta="-1">−</button><strong id="bot-life">${botLife}</strong><button class="life-btn" data-life="bot" data-delta="1">+</button></div></div>
-    </section>
-    <section class="battlefield">
-      <div class="battle-title"><span>GEGENSPIELER</span><span class="line"></span><span>SPIELFELD</span></div>
-      <div class="board-row"><div class="zone-name">Kreaturen</div><div class="card-slots" id="bot-creatures"><div class="slot">Bot-Kreaturen</div><div class="slot">Angreifer / Blocker</div></div></div>
-      <div class="board-row land-row"><div class="zone-name">Länder</div><div class="card-slots"><div class="slot">Manaquellen</div><div class="slot">Tap / Untap</div><div class="slot">+ Kamera-Erkennung folgt</div></div></div>
-      <div class="board-row"><div class="zone-name">Kreaturen</div><div class="card-slots" id="player-creatures"><div class="slot">Deine echten Karten</div><div class="slot">Erkannte Karten landen hier</div></div></div>
-      <div class="battle-title"><span>DU</span><span class="line"></span><span>SPIELFELD</span></div>
-    </section>
-    <section class="player">
-      <div class="player-label"><div class="avatar you">Y</div><div><strong>Du</strong><small>Dein physisches Deck</small></div></div>
-      <div class="zones">
-        <div class="zone"><small>Bibliothek</small><div class="deck-stack">▤</div><b>60</b></div>
-        <div class="zone"><small>Hand</small><div class="hand-count">▱ ▱ ▱ ▱ ▱ ▱ ▱</div><b>7 Karten</b></div>
-        <div class="zone"><small>Friedhof</small><div class="empty-pile">—</div><b>0</b></div>
-      </div>
-      <div class="life-panel"><small>LEBEN</small><div><button class="life-btn" data-life="player" data-delta="-1">−</button><strong id="player-life">${playerLife}</strong><button class="life-btn" data-life="player" data-delta="1">+</button></div></div>
-    </section>
-    <section class="bottom-grid">
-      <div class="panel camera-panel"><div class="panel-head"><div><small>LIVE INPUT</small><h2>Deine Kartenkamera</h2></div><span class="pill">Handy als Cam</span></div>
-        <div class="camera-placeholder"><div class="cam-icon">▣</div><strong>Kamera noch nicht verbunden</strong><p>Im nächsten Entwicklungsschritt verbinden wir dein Handy per WLAN mit dem PC und übertragen das Livebild.</p></div>
-        <div class="camera-actions"><button class="btn btn-primary" id="camera-help">Kamera-Setup anzeigen</button><span>PC und Handy im selben WLAN</span></div>
-        <div class="setup-note hidden" id="setup-note">Die App läuft lokal auf deinem PC. Für den Handy-Stream richten wir einen kleinen WebRTC-Signalkanal ein; danach öffnest du eine Kamera-Seite auf dem Handy und erlaubst den Zugriff auf die Kamera.</div>
-      </div>
-      <div class="panel log-panel"><div class="panel-head"><div><small>SPIELVERLAUF</small><h2>Aktionslog</h2></div><span class="pill">Demo</span></div><div class="log" id="log"><p><span>Turn 1</span> Spieltisch bereit. Bot- und Regel-Engine folgen.</p><p><span>Setup</span> Lebenspunkte können bereits angepasst werden.</p></div><div class="turn-actions"><button class="btn btn-primary" id="next-turn">Zug beenden →</button><button class="btn btn-ghost" id="bot-action">Bot-Aktion simulieren</button></div></div>
-    </section>
-    <footer>TryYourDeck <span>Prototyp · Noch keine vollständige Magic-Regelengine</span></footer>
-  </main>
-`;
-
-function addLog(message) {
-  const log = document.querySelector("#log");
-  const entry = document.createElement("p");
-  entry.innerHTML = `<span>Turn ${turn}</span> ${message}`;
-  log.prepend(entry);
-}
-document.querySelectorAll("[data-life]").forEach(button => button.addEventListener("click", () => {
-  const who = button.dataset.life;
-  const delta = Number(button.dataset.delta);
-  if (who === "player") playerLife += delta; else botLife += delta;
-  document.querySelector("#player-life").textContent = playerLife;
-  document.querySelector("#bot-life").textContent = botLife;
-  addLog(`${who === "player" ? "Du" : "Bot"}: Leben ${delta > 0 ? "+" : ""}${delta}.`);
-}));
-document.querySelector("#next-turn").addEventListener("click", () => {
-  turn++;
-  document.querySelector("#turn").textContent = turn;
-  addLog("Du beendest deinen Zug.");
-});
-document.querySelector("#bot-action").addEventListener("click", () => {
-  addLog("Bot denkt nach … (KI-Spielzug wird in einem späteren Schritt implementiert).");
-});
-document.querySelector("#reset").addEventListener("click", () => {
-  playerLife = 20; botLife = 20; turn = 1;
-  document.querySelector("#player-life").textContent = playerLife;
-  document.querySelector("#bot-life").textContent = botLife;
-  document.querySelector("#turn").textContent = turn;
-  document.querySelector("#log").innerHTML = "<p><span>Turn 1</span> Neues Spiel gestartet.</p>";
-});
-document.querySelector("#camera-help").addEventListener("click", () => {
-  document.querySelector("#setup-note").classList.toggle("hidden");
-});
+const app=document.querySelector("#app");let playerLife=20,botLife=20,turn=1;
+app.innerHTML=`
+<header class="topbar"><div class="brand"><span class="spark">✦</span><div><strong>TryYourDeck</strong><small>MTG · Physical card battle</small></div></div><div class="phase"><span class="dot"></span> Main Phase <b id="turn">Turn ${turn}</b></div><button class="btn ghost" id="reset">⟲ Neues Spiel</button></header>
+<main class="table">
+<section class="side opponent">
+ <div class="side-head"><div class="avatar bot">B</div><div><strong>Deck-Bot</strong><small>Gegner</small></div><div class="life"><small>LEBEN</small><button data-life="bot" data-delta="-1">−</button><b id="bot-life">${botLife}</b><button data-life="bot" data-delta="1">+</button></div></div>
+ <div class="side-zones"><div class="pile"><small>HAND</small><div class="backs">▰ ▰ ▰ ▰ ▰</div><span>5 Karten</span></div><div class="pile"><small>BIBLIOTHEK</small><div class="deck">▤</div><span>Deck</span></div><div class="pile"><small>FRIEDHOF</small><div class="pile-empty">◇</div><span>0 Karten</span></div><div class="pile"><small>EXIL</small><div class="pile-empty">◇</div><span>leer</span></div></div>
+ <div class="battlefield opponent-field"><div class="field-label">GEGNERISCHES BATTLEFIELD <span>PERMANENTS</span></div><div class="row creatures"><div class="row-label">Kreaturen / andere Permanents</div><div class="card-space" id="bot-cards"><span class="empty-hint">Kreaturen und Permanents erscheinen hier</span></div></div><div class="row lands"><div class="row-label">Länder</div><div class="card-space"><span class="empty-hint">Bot-Länder & Mana</span></div></div></div>
+</section>
+<div class="center-strip"><span>⚔</span><div><b>STACK / KAMPF</b><small>Zauber, Trigger und Kampfaktionen</small></div><span class="turn-badge" id="phase">Turn 1</span></div>
+<section class="side player">
+ <div class="battlefield player-field"><div class="field-label">DEIN BATTLEFIELD <span>PERMANENTS</span></div><div class="row creatures"><div class="row-label">Kreaturen / andere Permanents</div><div class="card-space" id="player-cards"><span class="empty-hint">Deine physischen Karten werden hier erkannt</span></div></div><div class="row lands"><div class="row-label">Länder</div><div class="card-space"><span class="empty-hint">Länder & Manaquellen</span></div></div></div>
+ <div class="side-head"><div class="avatar you">Y</div><div><strong>Du</strong><small>Spieler · Kamera-Input</small></div><div class="life"><small>LEBEN</small><button data-life="player" data-delta="-1">−</button><b id="player-life">${playerLife}</b><button data-life="player" data-delta="1">+</button></div></div>
+ <div class="side-zones"><div class="pile"><small>HAND</small><div class="backs">▰ ▰ ▰ ▰ ▰ ▰ ▰</div><span>7 Karten</span></div><div class="pile"><small>BIBLIOTHEK</small><div class="deck">▤</div><span>Deck</span></div><div class="pile"><small>FRIEDHOF</small><div class="pile-empty">◇</div><span>0 Karten</span></div><div class="pile"><small>EXIL</small><div class="pile-empty">◇</div><span>leer</span></div></div>
+</section>
+<section class="tools"><div class="panel camera"><div class="panel-title"><div><small>CAMERA INPUT</small><h2>Deine Kartenkamera</h2></div><span class="pill">Smartphone · WLAN</span></div><div class="camera-view"><div class="camera-symbol">▣</div><b>Kamera noch nicht verbunden</b><p>Das Handy-Livebild und die Kartenerkennung kommen als nächster Schritt.</p></div><button class="btn primary" id="camera-help">Kamera-Setup anzeigen</button><div class="setup hidden" id="setup-note">PC und Handy im selben WLAN. Die Kamera-Seite wird später per QR-Code geöffnet und überträgt ihr Livebild an diesen Spieltisch.</div></div>
+<div class="panel log-panel"><div class="panel-title"><div><small>GAME ACTIONS</small><h2>Spielverlauf</h2></div><span class="pill">Prototyp</span></div><div class="log" id="log"><p><i>Turn 1</i> Tisch bereit. Regeln und Bot werden später ergänzt.</p></div><div class="actions"><button class="btn primary" id="next-turn">Zug beenden →</button><button class="btn ghost" id="bot-action">Bot-Aktion</button></div></div></section><footer>TryYourDeck <span>Fan-Prototyp · Kein offizieller Wizards-Client</span></footer></main>`;
+function log(m){const p=document.createElement("p");p.innerHTML=`<i>Turn ${turn}</i> ${m}`;document.querySelector("#log").prepend(p)}
+document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{const who=b.dataset.life,d=+b.dataset.delta;if(who==="player")playerLife+=d;else botLife+=d;document.querySelector("#"+who+"-life").textContent=who==="player"?playerLife:botLife;log((who==="player"?"Du":"Bot")+" Leben "+(d>0?"+":"")+d)});
+document.querySelector("#next-turn").onclick=()=>{turn++;document.querySelector("#turn").textContent="Turn "+turn;document.querySelector("#phase").textContent="Turn "+turn;log("Du beendest deinen Zug.")};
+document.querySelector("#bot-action").onclick=()=>log("Bot-Aktion wird noch nicht von einer Regelengine gesteuert.");
+document.querySelector("#reset").onclick=()=>{playerLife=botLife=20;turn=1;document.querySelector("#player-life").textContent=playerLife;document.querySelector("#bot-life").textContent=botLife;document.querySelector("#turn").textContent=document.querySelector("#phase").textContent="Turn 1";document.querySelector("#log").innerHTML="<p><i>Turn 1</i> Neues Spiel gestartet.</p>"};
+document.querySelector("#camera-help").onclick=()=>document.querySelector("#setup-note").classList.toggle("hidden");
