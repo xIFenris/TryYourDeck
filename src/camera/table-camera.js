@@ -1,3 +1,4 @@
+import { openPhoneLink } from "./phone-link.js";
 import { locateCard, createTableTracker } from "../recognition/table-tracker.js";
 import { createInteractionEvent } from "../interaction/interaction-events.js";
 
@@ -11,8 +12,18 @@ export function connectCamera(panel, onCandidate) {
   const status = text => { find("signal").textContent = text; };
   let stream, timer, background, observe, generation = 0;
 
+  let disconnect, remote;
+  const qr = find("qr");
+
   function stop() {
     generation++;
+    disconnect?.();
+    remote?.close();
+    remote = disconnect = null;
+    qr.hidden = true;
+    qr.removeAttribute("src");
+    device.disabled = false;
+    find("phone").disabled = false;
     clearInterval(timer);
     stream?.getTracks().forEach(track => track.stop());
     stream = video.srcObject = background = null;
@@ -25,9 +36,9 @@ export function connectCamera(panel, onCandidate) {
   }
 
   function sample(calibrate = false) {
-    if (video.readyState < 2) return;
+    if (!remote && video.readyState < 2) return;
     const { width, height } = canvas;
-    ctx.drawImage(video, 0, 0, width, height);
+    ctx.drawImage(remote || video, 0, 0, width, height);
     const frame = ctx.getImageData(0, 0, width, height).data;
     if (calibrate) {
       background = frame;
@@ -94,6 +105,32 @@ export function connectCamera(panel, onCandidate) {
     }
   }
 
+  find("phone").onclick = () => {
+    stop();
+    find("phone").disabled = device.disabled = find("start").disabled = true;
+    find("stop").disabled = false;
+    status("Verbindung wird vorbereitet …");
+    disconnect = openPhoneLink(code => {
+      qr.src = code;
+      qr.hidden = false;
+      status("QR-Code innerhalb von 2 Minuten scannen und am Handy starten.");
+    }, image => {
+      if (!remote) {
+        canvas.height = Math.round(canvas.width * image.height / image.width);
+        canvas.hidden = false;
+        qr.hidden = true;
+        qr.removeAttribute("src");
+        find("calibrate").disabled = false;
+        status("Handy verbunden · Leere Matte einlernen");
+      }
+      remote?.close();
+      remote = image;
+      sample();
+    }, message => {
+      stop();
+      status(message);
+    });
+  };
   find("start").onclick = start;
   find("stop").onclick = stop;
   find("calibrate").onclick = () => sample(true);

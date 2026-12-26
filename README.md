@@ -20,8 +20,8 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
 
 ## Tischkamera testen
-1. Handy als Webcam des PCs verbinden. Die App hat noch keine eigene WLAN-Übertragung vom Handy-Browser. PC-Seite über den lokalen localhost-Link von Vite öffnen.
-2. Unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
+1. Handy über den WLAN-Modus unten koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
+2. Nur im Webcam-Modus unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
 3. Kamera senkrecht fixieren. Bei gleichmäßigem Licht die leere, einfarbige Matte einlernen. Bei Kamerabewegung oder Lichtwechsel erneut einlernen.
 4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
 5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
@@ -43,3 +43,23 @@ Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nic
 - Kleine Kreisbewegung → letzte reversible Aktion zurücknehmen
 - Zwei Finger hoch → Priorität passen
 - Handfläche nach unten → Bestätigung abbrechen
+
+## Handy direkt über WLAN koppeln
+
+Dieser Modus benötigt Node.js 22 oder neuer und ein vom Handy als vertrauenswürdig akzeptiertes HTTPS-Zertifikat für die lokale IPv4-Adresse des PCs. Die App erzeugt oder installiert keine Zertifikate. Ohne passendes Zertifikat bleibt der Webcam-Modus über `npm run dev` verfügbar.
+
+1. PC und Handy ins gleiche private WLAN bringen. Die lokale IPv4-Adresse des PCs ermitteln. Zertifikat und privaten Schlüssel außerhalb des Projekts auf dem PC aufbewahren. Den privaten Schlüssel niemals aufs Handy kopieren.
+2. Neben `package.json` die ignorierte Datei `.env.phone.local` anlegen. Nur lokal die drei Platzhalter ersetzen. Bei Windows-Pfaden sind Schrägstriche möglich.
+
+```dotenv
+PHONE_HOST=LOCAL_IP_PLACEHOLDER
+PHONE_CERT="PATH_TO_CERTIFICATE_PEM"
+PHONE_KEY="PATH_TO_PRIVATE_KEY_PEM"
+```
+
+3. Nach dem Update `npm install` und dann `npm run phone` ausführen. Den angezeigten localhost-Link auf dem PC öffnen. Falls erforderlich, TCP-Port 8443 nur im privaten Netz freigeben. Keine Portweiterleitung einrichten.
+4. „Handy per WLAN koppeln“ wählen. QR-Code privat halten, innerhalb von zwei Minuten scannen und am Handy „Kamera starten“ antippen. Bei einer Zertifikatswarnung abbrechen und Adresse sowie Zertifikat prüfen.
+5. Handy vor dem Start ausrichten und die Seite im Vordergrund lassen. Sobald das Bild am PC erscheint, mit Schritt 3 unter „Tischkamera testen“ fortfahren.
+6. Zum Beenden Stopp drücken und den Server mit Strg+C schließen. Nach einem Verbindungsabbruch erneut koppeln. Nach Änderungen am Code den Server neu starten.
+
+Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder ohne Audio an den PC. Der Server hält nur das letzte Bild im Arbeitsspeicher. Eine neue Kopplung ersetzt die alte. Wenn der PC nicht mehr abfragt, verfällt die Sitzung nach sechs Sekunden, bei fehlenden Handybildern nach zehn Sekunden. Die Kamera kann bei Netzproblemen bis zum nächsten fehlgeschlagenen Sendeversuch aktiv bleiben.

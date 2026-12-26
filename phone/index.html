@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TryYourDeck · Tischkamera</title>
+<style>
+body{background:#101715;color:#eaf3ed;font:17px/1.5 system-ui;text-align:center;margin:5vw auto;max-width:480px;padding:0 16px}
+h1{font-size:24px} small{color:#92ddbd;letter-spacing:2px}
+video{width:100%;max-height:53vh;background:#070c0a;border-radius:14px}
+button{border:none;background:#90ddbc;color:#0b241a;font:600 17px system-ui;padding:16px;border-radius:12px;width:100%}
+button:disabled{opacity:.5}
+</style>
+<small>TRYYOURDECK</small>
+<h1>Tischkamera</h1>
+<video muted playsinline></video>
+<p role="status">Richte die Rückkamera auf deine Matte. Nur das Bild wird an den gekoppelten PC gesendet.</p>
+<button>Kamera starten</button>
+<script type="module" src="/send.js"></script>
+</html>

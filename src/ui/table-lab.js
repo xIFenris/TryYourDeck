@@ -25,6 +25,8 @@ export function mountLab(getState, setState) {
     <select id="device" aria-label="Kamera"><option value="">Standardkamera</option></select>
     <div><button id="start">Start</button><button id="stop" disabled>Stopp</button>
     <button id="calibrate" disabled>Leere Matte einlernen</button></div>
+    <button id="phone">Handy per WLAN koppeln</button>
+    <img hidden id="qr" alt="Mit dem Handy scannen" style="width:100%;margin-top:8px">
     <canvas hidden width="320" id="preview"></canvas>
     <p id="signal">Kamera aus</p>
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>

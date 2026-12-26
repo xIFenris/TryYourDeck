@@ -148,3 +148,9 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/recognition/table-tracker.js` wertet synthetische oder lokale Bilddaten aus und liefert mögliche Bewegungen einer einzelnen Karte.
 - `src/ui/table-lab.js` zeigt Vorschläge und Simulationen. Nur bestätigte Aktionen gelangen über `src/game/table-actions.js` in den Spielzustand.
 - `tests/interaction/table.test.js` prüft Bewegungen, Gestenfreigabe und Demo-Regeln mit synthetischen Daten.
+
+### Optionaler WLAN-Modus
+- `server/table.js` trennt den lokalen PC-Zugang vom HTTPS-Endpunkt für das Handy. Nur explizit vorgesehene Dateien ausliefern.
+- `server/pairing.js` verwaltet kurzlebige Kopplungen und das letzte Bild im Arbeitsspeicher. Keine QR-Codes, Verbindungsdaten oder Bilder protokollieren.
+- `phone/` enthält die eigenständige Kameraseite. `src/camera/phone-link.js` empfängt Bilder am PC. `tests/camera/` prüft die Kopplung mit synthetischen Daten.
+- `.env.phone.local` wird ignoriert. Private Schlüssel und lokale Zertifikate bleiben außerhalb des Projekts.
