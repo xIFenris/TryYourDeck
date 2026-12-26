@@ -38,8 +38,20 @@ Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stape
 
 Die Zuordnung basiert auf Positionen. Bei einem Platztausch kann die Kamera die Karten nicht auseinanderhalten. Bei verdeckten Karten pausiert die Erkennung. Nach längerem Sichtverlust oder gleichzeitig erkannten Aktionen mit M neu zuordnen. Die Mehrkartenansicht unterstützt Tappen, Enttappen und Vorziehen. Für Ziehen und Ausspielen alle Karten entfernen und die leere Matte neu einlernen.
 
+## Optische Gesten testen
+
+„Optische Gesten · Test“ vor der Kalibrierung einschalten. Das untere Fünftel des Kamerabilds für Gesten frei halten. Nach dem Umschalten Feldkarten mit M neu zuordnen. Der gelbe Punkt zeigt die erkannte Position. Rot bedeutet, dass die Bewegung zu breit ist oder in den Kartenbereich reicht.
+
+| Bewegung im Kamerabild | Vorschlag |
+| --- | --- |
+| Links zweimal kurz von unten in den Streifen tippen und jeweils ganz zurückziehen | Kampfphase beginnen |
+| Links einmal tippen und zurückziehen | Angriff bestätigen, nur mit ausgewählten Angreifern |
+| Im rechten Abschnitt nahe der Trennlinie beginnen, gleichmäßig bis an den rechten Bildrand wischen und zurückziehen | Zug beenden |
+
+Beim Tippen ungefähr 0,2 Sekunden sichtbar bleiben. Für Doppelklopfen den zweiten Tipp innerhalb von 0,65 Sekunden beginnen. Beim Wischen etwa eine halbe bis eine Sekunde einplanen. Zwischen Gesten eine Sekunde warten. Enter übernimmt, Esc verwirft. Die Kamera wertet nur sichtbare Bewegungen aus. Der tatsächliche Tischkontakt und Geräusche werden nicht gemessen. Keine Mikrofonfreigabe erforderlich. Bei rein senkrechtem Klopfen ohne sichtbares Verlassen des Streifens, Schatten oder zu wenigen Bildern können Gesten ausbleiben oder falsch erkannt werden.
+
 ## Tastentest
-Bei geöffnetem Panel nach jedem Kürzel mit Enter bestätigen. D zieht, P spielt eine Demo-Kreatur, T tappt und U enttappt. B simuliert Doppelklopfen, A das Vorziehen, K einmaliges Klopfen bei ausgewählten Angreifern und W das Wischen zum Zugende. Physisches Klopfen und Wischen sind noch nicht erkennbar. Ein bestätigter Angriff tappt die ausgewählten Demo-Kreaturen. Schaden und Blocken sind offen.
+Bei geöffnetem Panel nach jedem Kürzel mit Enter bestätigen. D zieht, P spielt eine Demo-Kreatur, T tappt und U enttappt. B simuliert Doppelklopfen, A das Vorziehen, K einmaliges Klopfen bei ausgewählten Angreifern und W das Wischen zum Zugende. Ein bestätigter Angriff tappt die ausgewählten Demo-Kreaturen. Schaden und Blocken sind offen.
 
 Mit `node --test` die synthetischen Tests ausführen, mit `npm run build` den Produktionsbuild erstellen.
 

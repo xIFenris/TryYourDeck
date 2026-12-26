@@ -158,3 +158,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 ### Mehrere Feldkarten
 - `src/recognition/card-regions.js` lokalisiert getrennte Kartenformen. `field-tracker.js` ordnet feste Spalten den Demo-Kreaturen zu und nutzt den Bewegungstracker pro Karte.
 - Spalten erst auf ausdrückliche Zuordnung aktivieren. Bei fehlenden Karten keine Nachbarn umnummerieren. Mehrdeutige Aktionen verwerfen. Tests in `tests/camera/field.test.js` verwenden ausschließlich synthetische Formen.
+
+### Optische Gesten
+- `src/recognition/gesture-strip.js` misst nur den reservierten unteren Bildstreifen. Die Kartenerkennung erhält die verbleibende Fläche.
+- `src/interaction/optical-gestures.js` prüft Zeitverlauf, Richtung und Sperrzeit. Nur freigegebene Gesten über den Katalog vorschlagen. Keine Audioaufnahme. Bestätigungspflicht bleibt bestehen.
+- `tests/interaction/optical-gestures.test.js` deckt synthetische Tipp- und Wischbewegungen, Unterbrechungen und Fehltrigger ab.

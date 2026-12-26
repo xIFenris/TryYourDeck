@@ -27,6 +27,7 @@ export function mountLab(getState, setState) {
     <button id="calibrate" disabled>Leere Matte einlernen</button></div>
     <button id="phone">Handy per WLAN koppeln</button>
     <img hidden id="qr" alt="Mit dem Handy scannen" style="width:100%;margin-top:8px">
+    <label>Optische Gesten · Test <input id="optical" type="checkbox"></label>
     <canvas hidden width="320" id="preview"></canvas>
     <p id="signal">Kamera aus</p>
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
@@ -39,7 +40,7 @@ export function mountLab(getState, setState) {
     <h3>Simulation ohne Kamera</h3>
     <div class="keys">${Object.entries(shortcuts).map(([key, [,label]]) =>
       `<button data-key="${key}"><b>${key.toUpperCase()}</b> ${label}</button>`).join("")}</div>
-    <p>Klopfen und Wischen sind Platzhalter. Jede Aktion braucht deine Bestätigung.</p>`;
+    <p>Im Gestenstreifen links kurz von unten ins Bild tippen und zurückziehen. Rechts von der Trennlinie bis zum Rand wischen. Enter bestätigt, Esc verwirft.</p>`;
   document.body.append(panel);
   const el = id => panel.querySelector("#" + id);
   const queue = createInteractionDispatcher();
@@ -65,6 +66,7 @@ export function mountLab(getState, setState) {
   function suggest(event) {
     if (queue.current() || panel.hidden) return;
     const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
+    if (event.source === "camera" && event.intent === "CONFIRM_ATTACK" && !getState().attackers.length) return;
     if (targeted && event.targetId != null) {
       if (!getState().creatures.some(card => card.id === event.targetId)) return clear("Bitte Feld neu zuordnen.");
       el("target").value = event.targetId;

@@ -1,3 +1,5 @@
+import { readStrip } from "../recognition/gesture-strip.js";
+import { createOpticalGestures } from "../interaction/optical-gestures.js";
 import { openPhoneLink } from "./phone-link.js";
 import { locateCards } from "../recognition/card-regions.js";
 import { createFieldTracker } from "../recognition/field-tracker.js";
@@ -18,7 +20,15 @@ export function connectCamera(panel, onCandidate) {
   let cards = [], field, multiple = false;
   const bind = find("bind-cards");
 
+  const gestures = createOpticalGestures();
+  const toggle = find("optical");
+  toggle.onchange = () => {
+    resetTracking();
+    toggle.blur();
+  };
+
   function resetTracking() {
+    gestures.reset(performance.now());
     cards = [];
     field = null;
     multiple = false;
@@ -64,10 +74,27 @@ export function connectCamera(panel, onCandidate) {
       background = frame;
       resetTracking();
     }
+    const tableHeight = toggle.checked ? Math.round(height * .78) : height;
+    const threshold = Number(find("contrast").value);
+    let sample;
+    if (toggle.checked) {
+      sample = background && readStrip(background, frame, width, tableHeight, height, threshold);
+      ctx.fillStyle = sample?.blocked ? "#972f3977" : "#13584d77";
+      ctx.fillRect(0, tableHeight, width, height - tableHeight);
+      ctx.strokeStyle = "#81d2b3";
+      ctx.strokeRect(0, tableHeight, width * .32, height - tableHeight);
+      ctx.strokeRect(width * .32, tableHeight, width * .68, height - tableHeight);
+      if (sample?.x != null) {
+        ctx.fillStyle = "#ffda85";
+        ctx.fillRect(sample.x * width - 3, tableHeight, 6, 8);
+      }
+    }
     ctx.strokeStyle = "#ffda85";
-    ctx.strokeRect(0, 0, width * .75, height * .75);
+    ctx.strokeRect(0, 0, width * .75, tableHeight * .75);
     ctx.font = "bold 11px sans-serif";
-    for (const [label, x, y] of [["FELD", 4, 14], ["DECK", width * .75 + 4, 14], ["HAND", 4, height - 6]]) {
+    const labels = [["FELD", 4, 14], ["DECK", width * .75 + 4, 14], ["HAND", 4, tableHeight - 6]];
+    if (toggle.checked) labels.push(["KLOPFEN", 8, tableHeight + 20], ["WISCHEN    →    →    →", width * .38, tableHeight + 20]);
+    for (const [label, x, y] of labels) {
       ctx.strokeStyle = "#111";
       ctx.lineWidth = 3;
       ctx.strokeText(label, x, y);
@@ -76,7 +103,7 @@ export function connectCamera(panel, onCandidate) {
     }
     ctx.lineWidth = 1;
     if (!background) return;
-    cards = locateCards(background, frame, width, height, Number(find("contrast").value));
+    cards = locateCards(background, frame, width, tableHeight, threshold);
     if (cards.length > 1) multiple = true;
     bind.disabled = cards.length < 2 || find("target").disabled;
     let candidate, ids, warning;
@@ -98,6 +125,15 @@ export function connectCamera(panel, onCandidate) {
       }
     });
     status(warning || (ids ? "Zugeordnet · " + ids.join(" · ") : cards.length ? "Eine Karte erkannt" : "Suche Karte …"));
+    if (sample) {
+      const now = performance.now();
+      if (candidate || warning || find("target").disabled) gestures.reset(now);
+      else {
+        const event = gestures.observe(sample, now);
+        if (gestures.waiting()) status("Klopfen erkannt · Zweites Klopfen abwarten …");
+        if (event) onCandidate(event);
+      }
+    }
     if (candidate) onCandidate(createInteractionEvent(candidate.intent, {
       source: "camera", confidence: 0.5, targetId: candidate.targetId
     }));
