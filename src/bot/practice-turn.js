@@ -1,3 +1,4 @@
+import { reserveMana } from "./reactions.js";
 import { startBotCombat, finishPractice } from "../game/practice-combat.js";
 import { drawForBot } from "../decks/session.js";
 import { mainOptions } from "./strategy.js";
@@ -19,7 +20,14 @@ export function beginPracticeTurn(state, skipDraw = false) {
 
 function planNext(drawn, allowLand) {
   const deck = drawn.botDeck;
-  const options = mainOptions(deck.hand, deck.lands, deck.style, allowLand);
+  const plans = mainOptions(deck.hand, deck.lands, deck.style, allowLand);
+  let options = plans;
+  if (drawn.guided && deck.hand.some(card=>card.counterCreature)) {
+    const pressure = drawn.creatures.reduce((total,item)=>total +
+      (item.identity.defender ? 0 : parseInt(item.identity.stats,10)),0);
+    const needsBlocker = !deck.field.length && pressure >= drawn.players.bot.life;
+    options = reserveMana(deck.hand,deck.lands,deck.style,plans,allowLand,needsBlocker);
+  }
   if (!allowLand && !options[0].spell) return finish(drawn);
   if (deck.advisor && options.length > 1) {
     return { ...drawn, phase:"BOT_THINKING", decision:options };

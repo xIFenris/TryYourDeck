@@ -32,7 +32,7 @@ export function bindGuided(state, setState) {
   if (!state.turn) document.querySelector("#turn").textContent = "Bot beginnt";
   const [title,action] = steps[state.phase] ?? ["Bot",null];
   const finished = ["BOT_EMPTY","BOT_FINISHED"].includes(state.phase);
-  const phase = finished ? "Partie beendet" : state.combat ? "Blocken" : title;
+  const phase = state.reaction ? "Gegenzauber" : finished ? "Partie beendet" : state.combat ? "Blocken" : title;
   document.querySelector("#phase").textContent = phase;
   add("strong",phase);
   document.querySelector("#next-turn").disabled = !canEndTurn(state);

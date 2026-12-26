@@ -1,3 +1,4 @@
+import { resolveResponse } from "../game/guided-response.js";
 import { mountCombat } from "./combat-panel.js";
 import { resolvePracticeTurn, completeDecision } from "../bot/practice-turn.js";
 
@@ -42,6 +43,21 @@ export function renderBotField(deck, phase) {
 }
 
 export function bindBotResponse(getState, setState) {
+  if (getState().phase === "BOT_REACTION") {
+    const {answer,creature} = getState().reaction;
+    const panel = document.createElement("section");
+    panel.id = "bot-response";
+    panel.innerHTML = `<small>BOT · GEGENZAUBER</small><strong></strong><p></p>
+      <button id="resolve">Kreatur ablegen · R</button>
+      <button id="counter">Gegenzauber manuell gestoppt</button>`;
+    panel.querySelector("strong").textContent = answer.name + " " + answer.mana;
+    panel.querySelector("p").textContent = "Ziel · " + creature.identity.name +
+      ". Eigene Reaktionen jetzt am Tisch abwickeln.";
+    panel.querySelector("#resolve").onclick = () => setState(resolveResponse(getState()));
+    panel.querySelector("#counter").onclick = () => setState(resolveResponse(getState(),true));
+    document.querySelector(".arena").append(panel);
+    return;
+  }
   if (getState().phase === "BOT_THINKING") {
     document.querySelector("#skip-model").onclick = () => setState(completeDecision(getState(), null));
     return;

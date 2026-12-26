@@ -1,3 +1,4 @@
+import { offerResponse } from "./guided-response.js";
 import { payment, sourceColor } from "../bot/strategy.js";
 import { beginPracticeTurn } from "../bot/practice-turn.js";
 
@@ -60,8 +61,8 @@ export function playPhysical(state,index,picture) {
     log:log(state,color ? "Land gelegt." : "Kreatur gespielt. Mana bezahlt · " + cost.length) };
   if (color) return next;
   const id = state.nextCreatureId ?? 1;
-  return { ...next, nextCreatureId:id+1,
-    creatures:[...state.creatures,{id,entered:state.turn,tapped:false,identity:card,picture}] };
+  return offerResponse({...next,nextCreatureId:id+1},
+    {id,entered:state.turn,tapped:false,identity:card,picture});
 }
 
 export function nextStep(state) {

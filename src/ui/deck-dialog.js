@@ -67,6 +67,11 @@ export function mountDeckDialog(onStart) {
       field.deck = deck;
       field.info.textContent = deck.size + " Karten · " + deck.entries.length + " Namen · " +
         deck.sideboard + " im Sideboard (ausgelassen)";
+      if (guided.checked && side === "bot") {
+        const answers = deck.entries.reduce((n,{card,count})=>n+(card.counterCreature ? count : 0),0);
+        field.info.textContent += " · Erkannte Gegenzauber im Hauptdeck " + answers;
+        if (!answers) field.info.textContent += " · Bei altem Katalog npm run cards erneut ausführen.";
+      }
     }
     submit.disabled = !count || !valid || (guided.checked && count !== 2);
   }

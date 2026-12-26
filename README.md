@@ -75,7 +75,15 @@ Unter **Decks** beide Listen eintragen, **Geführte Partie** aktivieren und ausw
 
 Bei null Lebenspunkten oder einem Ziehversuch aus einer leeren Bibliothek endet die Partie. Mana aus Fähigkeiten, komplizierte Kosten, automatische Reaktionen und das Abwerfen auf die maximale Handgröße sind nicht umgesetzt. Die Option **Neutralisiert** ist eine manuelle Korrektur ohne Kostenprüfung.
 
-Mit `node --test tests/cards/self-play.test.js` laufen 40 reproduzierbare Testpartien mit synthetischen Decks, wechselndem Startspieler und den Strategien Aggro und Control. Der Test kontrolliert nach jedem Schritt die Kartenanzahl auf beiden Seiten.
+### Wenn der Bot auf eine Kreatur reagiert
+
+Nach dem Update den Katalog einmal mit `npm run cards` neu erzeugen und die Seite neu laden. Im Deckdialog zeigt **Geführte Partie** die Zahl erkannter Gegenzauber in der Bot-Liste. Unterstützt sind einseitige Spontanzauber, deren einziger Effekt einen beliebigen Zauber oder einen Kreaturenzauber ohne weitere Bedingung neutralisiert. Zusatzeffekte, alternative Kosten und bedingte Gegenzauber bleiben außen vor.
+
+Der Bot prüft seine Hand, die verfügbaren Manafarben und die Bedrohung durch deine Kreatur. Kleine Kreaturen lässt er häufig durch. Eile und drohender tödlicher Schaden erhöhen die Priorität. **Control** verzichtet bei Bedarf auf eine eigene Kreatur, um Mana offenzuhalten. **Aggro** gibt der eigenen Hauptphase Vorrang. Die Entscheidung läuft lokal ohne Modell.
+
+Im Reaktionsfenster siehst du Gegenzauber und Ziel. Mit **R** verrechnest du den Gegenzauber und legst deine Kreatur auf den Friedhof. Hast du ihn am Tisch abgewehrt, wähle **Gegenzauber manuell gestoppt**. Dann kommt deine Kreatur ins Spiel. Zusätzliche Handkarten und Kosten deiner manuellen Antwort erfasst die App nicht. In beiden Fällen geht es in derselben Hauptphase weiter.
+
+Mit `node --test tests/cards/self-play.test.js` laufen 60 reproduzierbare Testpartien mit synthetischen Decks, wechselndem Startspieler und den Strategien Aggro und Control. 20 davon enthalten Gegenzauber. Der Test kontrolliert nach jedem Schritt die Kartenanzahl auf beiden Seiten.
 
 ## Bot-Training
 
@@ -85,7 +93,7 @@ Der Bot macht seine Länder wieder verfügbar, zieht und wählt bis zu ein Stand
 
 Vor einer Kreatur pausiert der Test. Eigene Reaktionen am Tisch abwickeln. **R** oder **Verrechnen** legt die Kreatur ins Spiel, **Neutralisiert** legt sie auf den Bot-Friedhof. Nach dem Bot-Zug die eigenen physischen Karten prüfen und gegebenenfalls enttappen.
 
-Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen und automatisches Abwickeln von Reaktionen fehlen. Angriffe und Blocks sind optional im Kampftraining verfügbar. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.
+Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen und ein vollständiger Stapel fehlen. Angriffe und Blocks sind optional im Kampftraining verfügbar. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.
 
 ### Spielstil und optionales Qwen
 

@@ -204,3 +204,9 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/game/guided-turn.js` prüft Phasen und Kosten gemeinsam für Oberfläche und Gesten. Die Landgrenze und verbrauchtes Mana gelten über beide Hauptphasen. Neue Bot-Entscheidungen im selben Zug dürfen weder nachziehen noch enttappen.
 - `src/ui/guided-panel.js` und `src/styles/guided.css` zeigen die nächsten Schritte und die nummerierten Länder. Karten aus der Suche über die lokale Deckliste validieren.
 - `tests/cards/guided.test.js` prüft einzelne Übergänge. `tests/cards/self-play.test.js` simuliert ganze Partien ohne Kamera, private Listen oder Modellaufrufe.
+
+### Reaktionen im geführten Training
+
+- `src/services/scryfall.js` leitet die Merkmale `counterCreature` und `uncounterable` beim Import ab. Keine Regeltexte im Index speichern. Unklare Effekte ignorieren.
+- `src/bot/reactions.js` plant mit eigener Hand, verfügbaren Ländern und öffentlichen Kampfwerten. Keine verdeckten Spielerdaten, Kamerabilder oder Bibliotheksreihenfolgen einbeziehen.
+- `src/game/guided-response.js` hält die Kreatur bis zur Entscheidung außerhalb des Spielfelds. Mana einmal bezahlen und nach der Auflösung in dieselbe Hauptphase zurückkehren. Oberfläche in `src/ui/bot-field.js`, synthetische Tests in `tests/cards/reactions.test.js` und `tests/cards/self-play.test.js`.

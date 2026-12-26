@@ -4,7 +4,12 @@ export function normalizeCard(raw) {
     throw Error("Kartendaten unvollständig.");
   }
   const keywords = Array.isArray(raw.keywords) ? raw.keywords : [];
+  const text = String(raw.oracle_text ?? "").trim();
+  const counterCreature = !raw.card_faces && raw.type_line === "Instant" &&
+    /^Counter target (?:creature )?spell\.$/.test(text);
   return {
+    ...(counterCreature && {counterCreature:true}),
+    ...(/^This spell can't be countered\./m.test(text) && {uncounterable:true}),
     name: String(raw.printed_name || raw.name),
     type: raw.type_line,
     creature: !raw.card_faces && /\bCreature\b/.test(raw.type_line.split(" — ")[0]),
