@@ -11,3 +11,9 @@
 .deck-lists label {font-weight:bold;color:#8ad6b7}
 .deck-lists input {max-width:100%}
 .deck-lists p {color:#ebcc92}
+#bot-options {margin:14px 0;border:1px solid #496255;border-radius:8px;padding:12px}
+#bot-options legend,#model-status {color:#8ad6b7}
+#bot-options label {display:block;margin:6px 0}
+#bot-options select {background:#0d1412;color:inherit;border:1px solid #496255;border-radius:6px;padding:6px}
+#bot-options p {color:#bdcdc5;font-size:13px;margin:6px 0}
+#model-status {display:inline-block;margin-left:8px}

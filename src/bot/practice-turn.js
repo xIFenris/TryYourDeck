@@ -1,6 +1,6 @@
 import { startBotCombat, finishPractice } from "../game/practice-combat.js";
 import { drawForBot } from "../decks/session.js";
-import { planMain } from "./strategy.js";
+import { mainOptions } from "./strategy.js";
 
 function finish(state) {
   return state.botDeck.sparring ? startBotCombat(state) : finishPractice(state);
@@ -13,12 +13,32 @@ export function beginPracticeTurn(state) {
   }
   const drawn = drawForBot(state);
   const deck = drawn.botDeck;
-  const lands = deck.lands.map(item => ({...item, tapped:false}));
-  const { land, spell } = planMain(deck.hand, lands);
+  const options = mainOptions(deck.hand, readyLands(deck), deck.style);
+  if (deck.advisor && options.length > 1) {
+    return { ...drawn, phase:"BOT_THINKING", decision:options };
+  }
+  return applyPlan(drawn,options[0]);
+}
+
+function readyLands(deck) {
+  return deck.lands.map(item => ({...item,tapped:false}));
+}
+
+export function completeDecision(state, id) {
+  if (state.phase !== "BOT_THINKING" || !state.decision) return state;
+  const valid = Number.isInteger(id) && id >= 0 && id < state.decision.length;
+  const plan = state.decision[valid ? id : 0];
+  const message = valid ? "Qwen hat die Zugoption gewählt." : "Standardstrategie übernimmt diesen Zug.";
+  return applyPlan({ ...state, decision:null, log:[{turn:state.turn,message},...state.log] }, plan);
+}
+
+function applyPlan(drawn, {land,spell}) {
+  const deck = drawn.botDeck;
+  const lands = readyLands(deck);
   const log = [...drawn.log];
   if (land) {
     lands.push({ card:deck.hand[land.index], color:land.color, tapped:false });
-    log.unshift({turn:state.turn, message:"Bot legt ein Standardland."});
+    log.unshift({turn:drawn.turn, message:"Bot legt ein Standardland."});
   }
   const hand = deck.hand.filter((_,i) => i !== land?.index && i !== spell?.index);
   const bot = { ...drawn.players.bot, handCount:hand.length };
@@ -27,7 +47,7 @@ export function beginPracticeTurn(state) {
   if (!spell) return finish(next);
   for (const i of spell.cost) lands[i].tapped = true;
   botDeck.pending = deck.hand[spell.index];
-  log.unshift({turn:state.turn, message:"Bot schlägt eine Kreatur vor. Deine Reaktion?"});
+  log.unshift({turn:drawn.turn, message:"Bot schlägt eine Kreatur vor. Deine Reaktion?"});
   return { ...next, phase:"BOT_RESPONSE" };
 }
 

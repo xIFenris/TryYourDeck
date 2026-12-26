@@ -67,11 +67,30 @@ Private Deckdateien außerhalb des Projekts aufbewahren. Nach dem Neuladen die L
 
 Im Deckdialog eine Bot-Liste laden und das Häkchen **Bot-Training** gesetzt lassen. Für einen kurzen Test eignen sich Standardländer und günstige einfarbige Kreaturen. Der Spieler beginnt. **End turn** oder W und Enter starten den Trainingszug.
 
-Der Bot macht seine Länder wieder verfügbar, zieht und wählt bis zu ein Standardland und eine bezahlbare Kreatur. Er bevorzugt die teuerste bezahlbare Option. Die Planung nutzt nur seine eigene Hand und seine Länder. Bereits ausgegebene Ressourcen sind mit ↷ markiert. Ist kein Ziehen mehr möglich, endet der Decktest.
+Der Bot macht seine Länder wieder verfügbar, zieht und wählt bis zu ein Standardland und eine bezahlbare Kreatur. Standardmäßig bevorzugt er die teuerste bezahlbare Option. Die lokale Zugplanung verwendet seine eigene Hand und seine Länder. Bereits ausgegebene Ressourcen sind mit ↷ markiert. Ist kein Ziehen mehr möglich, endet der Decktest.
 
 Vor einer Kreatur pausiert der Test. Eigene Reaktionen am Tisch abwickeln. **R** oder **Verrechnen** legt die Kreatur ins Spiel, **Neutralisiert** legt sie auf den Bot-Friedhof. Nach dem Bot-Zug die eigenen physischen Karten prüfen und gegebenenfalls enttappen.
 
 Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen und automatisches Abwickeln von Reaktionen fehlen. Angriffe und Blocks sind optional im Kampftraining verfügbar. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.
+
+### Spielstil und optionales Qwen
+
+Im Dialog **Decks** kannst du für das Bot-Training einen Spielstil wählen. Alle vier funktionieren ohne Sprachmodell. Sie betreffen die Auswahl einer bezahlbaren Kreatur in der Hauptphase.
+
+| Spielstil | Bevorzugte Option |
+| --- | --- |
+| Klassisch | Höchste bezahlbare Manakosten |
+| Aggro | Hohe Stärke und Eile |
+| Control | Hohe Widerstandskraft und Wachsamkeit |
+| Midrange | Kombination aus Stärke, Widerstandskraft und nützlichen Schlüsselwörtern |
+
+**Ohne Ollama** lässt du „Qwen lokal hinzuschalten“ einfach aus. Das ist die Voreinstellung. Die App startet dann keine Modellanfragen. Nur ein ausdrücklicher Klick auf „Verbindung prüfen“ fragt die Liste installierter Modelle ab.
+
+**Mit Ollama** startest du Ollama auf dem Spiel-PC und prüfst mit `ollama list`, ob `qwen3.5:4b` vorhanden ist. Öffne den Spieltisch am PC über den localhost-Link. Wähle **Decks → Bot-Training → Qwen lokal hinzuschalten**. Der Status prüft, ob Ollama das Modell auflistet. Starte anschließend einen Decktest mit Bot-Liste. Die App installiert und lädt keine Modelle herunter.
+
+Bei mehreren Optionen darf Qwen eine von bis zu zwölf vorbereiteten Kombinationen aus Land und Kreatur auswählen. Die App übermittelt an `http://localhost:11434` nur den Spielstil, Lebenspunkte, Kampfwerte von bis zu 24 sichtbaren Kreaturen pro Seite und abstrahierte Optionen. Bilder, Namen, Decklisten und Bibliotheken bleiben außen vor. Die App akzeptiert ausschließlich eine angebotene Nummer. Das Modell erhält keine Kontrolle über Kosten, Regeln oder die Kampfberechnung.
+
+Wenn die Verbindung fehlt, die Antwort ungültig ist oder zwölf Sekunden verstreichen, entscheidet der gewählte klassische Algorithmus. Mit **Sofort ohne Qwen weiterspielen** überspringst du die Wartezeit. Das Zugprotokoll zeigt, ob die Modellauswahl übernommen wurde. Die Erweiterung ist experimentell. Ein Vorteil gegenüber der lokalen Strategie ist bisher nicht nachgewiesen.
 
 ## Optionales Kampftraining
 

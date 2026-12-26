@@ -189,3 +189,11 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/bot/combat-strategy.js` arbeitet nur mit öffentlichen Kampfwerten und Lebenspunkten. Die Suchbreite auf großen Feldern begrenzen. Keine Netzaufrufe und kein Zugriff auf verdeckte Informationen.
 - `src/game/practice-combat.js` prüft die Blockerauswahl und berechnet die Vorschau. Schaden erst nach Bestätigung anwenden. Karteninstanzen bei Verlusten getrennt behandeln.
 - `src/ui/combat-panel.js` zeigt die Vorschau und Blockerwahl. `tests/cards/combat.test.js` prüft Strategie, Kartenverluste und gesperrte Doppelaktionen.
+
+### Optionaler lokaler Modellberater
+
+- Die Anwendung muss ohne Ollama starten und spielbar bleiben. Die Erweiterung ist standardmäßig deaktiviert. Verbindungsprüfung nur bei bewusster Aktivierung oder auf Knopfdruck.
+- `src/bot/strategy.js` erzeugt bezahlbare Optionen und sortiert sie anhand des Spielstils. Der erste Vorschlag ist der Rückfall bei Ausfällen.
+- `src/bot/advisor.js` erstellt eine reduzierte Ansicht und bricht veraltete Anfragen ab. Keine Bilder, Rohtexte, Decklisten oder verdeckten Stapel an das Modell senden.
+- `src/services/ollama.js` verwendet eine feste lokale Adresse ohne Weiterleitungen. Nur eine validierte Auswahl aus vorhandenen Optionen akzeptieren. Niemals Modelltext ausführen oder als HTML anzeigen.
+- `src/ui/bot-settings.js` kapselt die Einstellungen. `tests/cards/advisor.test.js` prüft die Erweiterung mit simulierten Antworten ohne laufenden Modellserver.

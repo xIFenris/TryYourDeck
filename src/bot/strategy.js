@@ -25,29 +25,40 @@ export function payment(mana, lands) {
   return available.length >= generic ? spent.concat(available.slice(0, generic)) : null;
 }
 
-function bestCreature(hand, lands) {
-  let best = null;
-  hand.forEach((card, index) => {
-    if (!card.creature || /\b(Token|Land)\b/.test(card.type)) return;
-    const cost = payment(card.mana, lands);
-    if (cost && (!best || cost.length > best.cost.length)) best = { index, cost };
-  });
-  return best;
+function score(card, cost, style) {
+  const [power, health] = /^\d+\/\d+$/.test(card.stats) ? card.stats.split("/").map(Number) : [0,0];
+  switch (style) {
+    case "aggro": return (card.defender ? 0 : power * (card.haste ? 3 : 2)) + health * .25;
+    case "control": return 2 * health + power * .5 + Number(Boolean(card.vigilance));
+    case "midrange": return power + health + Number(Boolean(card.vigilance || card.haste));
+    default: return cost.length;
+  }
 }
 
-export function planMain(hand, lands) {
-  let land = null;
-  let spell = bestCreature(hand, lands);
-  const tried = new Set();
+// Each choice already includes a payable cost and the land that makes it possible.
+export function mainOptions(hand, lands, style = "classic") {
+  const colors = new Map();
   hand.forEach((card, index) => {
     const color = sourceColor(card);
-    if (!color || tried.has(color)) return;
-    tried.add(color);
-    const option = bestCreature(hand, [...lands, {color}]);
-    if (!land || (option && (!spell || option.cost.length > spell.cost.length))) {
-      land = { index, color };
-      spell = option;
-    }
+    if (color && !colors.has(color)) colors.set(color, { index, color });
   });
-  return { land, spell };
+  const landChoices = colors.size ? [...colors.values()] : [null];
+  const options = [];
+  for (const land of landChoices) {
+    const available = land ? [...lands, {color:land.color}] : lands;
+    const seen = new Set();
+    hand.forEach((card, index) => {
+      if (!card.creature || /\b(Token|Land)\b/.test(card.type) || seen.has(card.name)) return;
+      seen.add(card.name);
+      const cost = payment(card.mana, available);
+      if (cost) options.push({ land, spell:{index,cost}, score:score(card,cost,style) });
+    });
+  }
+  if (!options.length) return [{ land:landChoices[0], spell:null }];
+  return options.sort((a,b) => b.score - a.score).slice(0,12)
+    .map(({land,spell}) => ({land,spell}));
+}
+
+export function planMain(hand, lands, style) {
+  return mainOptions(hand, lands, style)[0];
 }

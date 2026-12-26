@@ -21,7 +21,7 @@ function serve(origin, handler) {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Content-Type-Options", "nosniff");
     const desktopPolicy = origin === desktop
-      ? "connect-src 'self' https://api.scryfall.com; script-src 'self' 'wasm-unsafe-eval'; " : "";
+      ? "connect-src 'self' https://api.scryfall.com http://localhost:11434; script-src 'self' 'wasm-unsafe-eval'; " : "";
     res.setHeader("Content-Security-Policy", desktopPolicy + "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
     const send = (code, body, type = "text/plain") => {
       res.writeHead(code, { "Content-Type": type });

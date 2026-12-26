@@ -1,5 +1,5 @@
 import { mountCombat } from "./combat-panel.js";
-import { resolvePracticeTurn } from "../bot/practice-turn.js";
+import { resolvePracticeTurn, completeDecision } from "../bot/practice-turn.js";
 
 export function renderBotField(deck, phase) {
   if (!deck?.practice) return;
@@ -23,6 +23,14 @@ export function renderBotField(deck, phase) {
   document.querySelector("#bot-action").hidden = true;
   const button = document.querySelector("#next-turn");
   button.disabled = phase.startsWith("BOT_");
+  if (phase === "BOT_THINKING") {
+    const waiting = document.createElement("section");
+    waiting.id = "bot-response";
+    waiting.innerHTML = `<strong role="status">Qwen vergleicht Zugoptionen …</strong>
+      <p>Nach spätestens 12 Sekunden übernimmt die Standardstrategie.</p>
+      <button id="skip-model">Sofort ohne Qwen weiterspielen</button>`;
+    document.querySelector(".arena").append(waiting);
+  }
   if (deck.pending) {
     const response = document.createElement("section");
     response.id = "bot-response";
@@ -34,6 +42,10 @@ export function renderBotField(deck, phase) {
 }
 
 export function bindBotResponse(getState, setState) {
+  if (getState().phase === "BOT_THINKING") {
+    document.querySelector("#skip-model").onclick = () => setState(completeDecision(getState(), null));
+    return;
+  }
   if (getState().phase === "BOT_BLOCKS") return mountCombat(getState(), setState);
   const resolve = document.querySelector("#resolve");
   if (!resolve) return;

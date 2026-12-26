@@ -1,3 +1,4 @@
+import { createAdvisor } from "./bot/advisor.js";
 import { mountLab } from "./ui/table-lab.js";
 import { mountDeckDialog } from "./ui/deck-dialog.js";
 import { startDeckSession } from "./decks/session.js";
@@ -17,8 +18,10 @@ export function startApp() {
     renderGame(state);
     bindEvents(() => state, setState, openDecks, restart);
     refreshLab();
+    synchronize();
   };
   renderGame(state);
   bindEvents(() => state, setState, openDecks, restart);
+  const synchronize = createAdvisor(() => state, setState);
   const refreshLab = mountLab(() => state, setState);
 }

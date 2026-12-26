@@ -1,3 +1,4 @@
+import { mountBotSettings } from "./bot-settings.js";
 import { parseDeck } from "../decks/parse.js";
 import { loadCatalog } from "../services/catalog.js";
 
@@ -21,6 +22,7 @@ export function mountDeckDialog(onStart) {
   form.querySelector("#practice").onchange = event => {
     form.querySelector("#sparring").disabled = !event.target.checked;
   };
+  const settings = mountBotSettings(form);
   const drafts = {};
   let catalog;
   function validate() {
@@ -87,7 +89,7 @@ export function mountDeckDialog(onStart) {
     validate();
     if (submit.disabled) return;
     dialog.close();
-    onStart({ player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
+    onStart({ ...settings(), player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
   };
   form.querySelector("#cancel-decks").onclick = () => dialog.close();
   return async () => {
