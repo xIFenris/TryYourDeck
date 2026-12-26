@@ -1,9 +1,11 @@
 {
-  "notice": "Synthetic placeholder metadata only. Never commit real camera recordings or personal data.",
+  "notice": "SYNTHETIC PLACEHOLDERS ONLY. Real recordings must stay local and outside Git.",
   "samples": [
-    { "id": "SAMPLE_DOUBLE_TAP_001", "label": "DOUBLE_TAP_TABLE", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "ENTER_BATTLE", "cameraAngle": "TOP_DOWN_PLACEHOLDER" },
-    { "id": "SAMPLE_HAND_SWEEP_001", "label": "HAND_SWEEP_OUT", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "END_TURN", "cameraAngle": "TOP_DOWN_PLACEHOLDER" },
-    { "id": "SAMPLE_CARD_PULL_001", "label": "CARD_PULL_FORWARD", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "DECLARE_ATTACKER", "cameraAngle": "TOP_DOWN_PLACEHOLDER" },
-    { "id": "SAMPLE_SINGLE_TAP_001", "label": "SINGLE_TAP_CONFIRM", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "CONFIRM_ATTACK", "cameraAngle": "TOP_DOWN_PLACEHOLDER" }
+    { "id": "SAMPLE_DOUBLE_TAP_001", "label": "DOUBLE_TAP_TABLE", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "ENTER_BATTLE", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "USER_GESTURE" },
+    { "id": "SAMPLE_HAND_SWEEP_001", "label": "HAND_SWEEP_OUT", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "END_TURN", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "USER_GESTURE" },
+    { "id": "SAMPLE_CARD_PULL_001", "label": "CARD_PULL_FORWARD", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "DECLARE_ATTACKER", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "USER_GESTURE" },
+    { "id": "SAMPLE_SINGLE_TAP_001", "label": "SINGLE_TAP_CONFIRM", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "CONFIRM_ATTACK", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "USER_GESTURE" },
+    { "id": "SAMPLE_OPEN_PALM_001", "label": "OPEN_PALM_PAUSE", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "PAUSE_RECOGNITION", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "ASSISTANT_SUGGESTION_PENDING_USER_APPROVAL" },
+    { "id": "SAMPLE_POINT_CARD_001", "label": "POINT_AT_CARD", "clip": "<GESTURE_SAMPLE_LOCAL_ONLY>", "expectedIntent": "SELECT_CARD", "cameraAngle": "TOP_DOWN_PLACEHOLDER", "review": "ASSISTANT_SUGGESTION_PENDING_USER_APPROVAL" }
   ]
 }
