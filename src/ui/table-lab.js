@@ -30,7 +30,8 @@ export function mountLab(getState, setState) {
     <canvas hidden width="320" id="preview"></canvas>
     <p id="signal">Kamera aus</p>
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
-    <p>Handy als PC-Webcam verbinden. Von oben filmen, leere Matte einlernen und eine Karte je Position kurz ruhig halten.</p>
+    <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
+    <p>Leere Matte einlernen. Mehrere Karten nebeneinander ins Feld legen und M drücken. Nummern von links nach rechts prüfen. Für Einzelkarten neu kalibrieren.</p>
     <label>Testkreatur <select id="target"></select></label>
     <section><strong role="status" id="proposal"></strong>
     <div><button id="accept">Enter · Ja</button><button id="reject">Esc · Nein</button>
@@ -64,6 +65,11 @@ export function mountLab(getState, setState) {
   function suggest(event) {
     if (queue.current() || panel.hidden) return;
     const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
+    if (targeted && event.targetId != null) {
+      if (!getState().creatures.some(card => card.id === event.targetId)) return clear("Bitte Feld neu zuordnen.");
+      el("target").value = event.targetId;
+      highlight();
+    }
     const targetId = targeted ? Number(el("target").value) : null;
     const candidate = { ...event, targetId };
     const label = labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
@@ -108,6 +114,7 @@ export function mountLab(getState, setState) {
       return accept();
     }
     if (event.target.matches("input, select")) return;
+    if (key === "m") return el("bind-cards").click();
     if (key === "z") return el("undo").click();
     if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));
   });

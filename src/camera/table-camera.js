@@ -1,5 +1,7 @@
 import { openPhoneLink } from "./phone-link.js";
-import { locateCard, createTableTracker } from "../recognition/table-tracker.js";
+import { locateCards } from "../recognition/card-regions.js";
+import { createFieldTracker } from "../recognition/field-tracker.js";
+import { createTableTracker } from "../recognition/table-tracker.js";
 import { createInteractionEvent } from "../interaction/interaction-events.js";
 
 export function connectCamera(panel, onCandidate) {
@@ -13,10 +15,28 @@ export function connectCamera(panel, onCandidate) {
   let stream, timer, background, observe, generation = 0;
 
   let disconnect, remote;
+  let cards = [], field, multiple = false;
+  const bind = find("bind-cards");
+
+  function resetTracking() {
+    cards = [];
+    field = null;
+    multiple = false;
+    observe = createTableTracker();
+    bind.disabled = true;
+  }
+
+  bind.onclick = () => {
+    if (find("target").disabled) return;
+    const ids = Array.from(find("target").options, option => Number(option.value));
+    field = createFieldTracker(cards, ids);
+    multiple = true;
+  };
   const qr = find("qr");
 
   function stop() {
     generation++;
+    resetTracking();
     disconnect?.();
     remote?.close();
     remote = disconnect = null;
@@ -42,7 +62,7 @@ export function connectCamera(panel, onCandidate) {
     const frame = ctx.getImageData(0, 0, width, height).data;
     if (calibrate) {
       background = frame;
-      observe = createTableTracker();
+      resetTracking();
     }
     ctx.strokeStyle = "#ffda85";
     ctx.strokeRect(0, 0, width * .75, height * .75);
@@ -56,14 +76,31 @@ export function connectCamera(panel, onCandidate) {
     }
     ctx.lineWidth = 1;
     if (!background) return;
-    const card = locateCard(background, frame, width, height, Number(find("contrast").value));
-    if (card) {
-      ctx.strokeStyle = "#65ffce";
-      ctx.strokeRect(card.left, card.top, card.w, card.h);
+    cards = locateCards(background, frame, width, height, Number(find("contrast").value));
+    if (cards.length > 1) multiple = true;
+    bind.disabled = cards.length < 2 || find("target").disabled;
+    let candidate, ids, warning;
+    if (multiple) {
+      if (field) ({ candidate, ids, warning } = field(cards));
+      else warning = "2 bis " + find("target").length + " Karten mit Abstand ins Feld legen und M drücken.";
+    } else {
+      const intent = observe(cards[0]);
+      if (intent) candidate = { intent };
     }
-    status(card ? "Karte · " + (card.tapped ? "quer" : "hochkant") : "Suche einzelne Karte …");
-    const intent = observe(card);
-    if (intent) onCandidate(createInteractionEvent(intent, { source: "camera", confidence: 0.5 }));
+    cards.forEach((card, index) => {
+      ctx.strokeStyle = warning ? "#ffda85" : "#65ffce";
+      ctx.strokeRect(card.left, card.top, card.w, card.h);
+      if (ids) {
+        ctx.fillStyle = "#65ffce";
+        ctx.fillRect(card.left, card.top, 18, 15);
+        ctx.fillStyle = "#102721";
+        ctx.fillText(ids[index], card.left + 3, card.top + 12);
+      }
+    });
+    status(warning || (ids ? "Zugeordnet · " + ids.join(" · ") : cards.length ? "Eine Karte erkannt" : "Suche Karte …"));
+    if (candidate) onCandidate(createInteractionEvent(candidate.intent, {
+      source: "camera", confidence: 0.5, targetId: candidate.targetId
+    }));
   }
 
   async function listDevices() {

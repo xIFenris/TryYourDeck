@@ -154,3 +154,7 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `server/pairing.js` verwaltet kurzlebige Kopplungen und das letzte Bild im Arbeitsspeicher. Keine QR-Codes, Verbindungsdaten oder Bilder protokollieren.
 - `phone/` enthält die eigenständige Kameraseite. `src/camera/phone-link.js` empfängt Bilder am PC. `tests/camera/` prüft die Kopplung mit synthetischen Daten.
 - `.env.phone.local` wird ignoriert. Private Schlüssel und lokale Zertifikate bleiben außerhalb des Projekts.
+
+### Mehrere Feldkarten
+- `src/recognition/card-regions.js` lokalisiert getrennte Kartenformen. `field-tracker.js` ordnet feste Spalten den Demo-Kreaturen zu und nutzt den Bewegungstracker pro Karte.
+- Spalten erst auf ausdrückliche Zuordnung aktivieren. Bei fehlenden Karten keine Nachbarn umnummerieren. Mehrdeutige Aktionen verwerfen. Tests in `tests/camera/field.test.js` verwenden ausschließlich synthetische Formen.

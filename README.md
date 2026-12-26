@@ -14,7 +14,7 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 ## Aktueller Stand
 - Tisch-/Duel-UI-Prototyp mit gegnerischer und eigener Hälfte
 - Lebenspunkte, Zugfortschritt und Aktionslog als einfache Demo
-- Lokale Tischkamera mit experimenteller Bewegungserkennung für eine Testkarte. Kartennamen, Bot-Engine und vollständige Magic-Regeln fehlen noch.
+- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Kartennamen, Bot-Engine und vollständige Magic-Regeln fehlen noch.
 
 ## Datenschutz
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
@@ -27,7 +27,16 @@ Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets 
 5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
 6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
 
-Das Verfahren vergleicht Bildausschnitte. Mehrere Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Es gibt keine automatische Kartenidentifikation. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Es gibt keine automatische Kartenidentifikation. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+
+## Mehrere Kreaturen mit der Kamera testen
+
+1. Wie oben die leere Matte einlernen. Zwei bis vier kontrastreiche Karten hochkant nebeneinander in die Zone FELD legen. Alle anderen Zonen für diesen Test leer lassen. Beim Drehen sollten die Karten einander nicht berühren.
+2. **M** drücken. Die Nummern im Bild entsprechen den Demo-Kreaturen von links nach rechts, beginnend mit Nr. 1. Kurz ruhig halten und die Zuordnung prüfen.
+3. Eine Karte um 90° drehen. Die passende Kreatur wird markiert. Mit Enter übernehmen oder mit Esc verwerfen. Vor der nächsten Bewegung die Rückfrage abschließen.
+4. Zum Angriff eine ungetappte Kreatur in der Kampfphase in ihrer Spalte nach vorne schieben. Weitere Angreifer einzeln hinzufügen. Mit K und Enter den Angriff bestätigen.
+
+Die Zuordnung basiert auf Positionen. Bei einem Platztausch kann die Kamera die Karten nicht auseinanderhalten. Bei verdeckten Karten pausiert die Erkennung. Nach längerem Sichtverlust oder gleichzeitig erkannten Aktionen mit M neu zuordnen. Die Mehrkartenansicht unterstützt Tappen, Enttappen und Vorziehen. Für Ziehen und Ausspielen alle Karten entfernen und die leere Matte neu einlernen.
 
 ## Tastentest
 Bei geöffnetem Panel nach jedem Kürzel mit Enter bestätigen. D zieht, P spielt eine Demo-Kreatur, T tappt und U enttappt. B simuliert Doppelklopfen, A das Vorziehen, K einmaliges Klopfen bei ausgewählten Angreifern und W das Wischen zum Zugende. Physisches Klopfen und Wischen sind noch nicht erkennbar. Ein bestätigter Angriff tappt die ausgewählten Demo-Kreaturen. Schaden und Blocken sind offen.
