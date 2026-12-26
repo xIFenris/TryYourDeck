@@ -1,23 +1,45 @@
 # TryYourDeck
 
-Lokaler Browser-Prototyp für ein Magic: The Gathering-Duell mit echten Karten vor einer Smartphone-Kamera.
+**Teste dein eigenes Magic-Deck am Schreibtisch gegen einen digitalen Trainingspartner.** Du mischst deine echten Karten, ziehst deine Starthand und spielst auf deiner Matte. Dein Smartphone schaut von oben auf den Tisch. Auf dem PC siehst du die gegnerische Spielfeldhälfte und kannst auf die Züge des Bots reagieren.
 
-## Start lokal
+**TryYourDeck ist ein Vibe-Coding-Projekt.** Die Idee und die Entscheidungen zum Spielgefühl kommen vom Projektinitiator. ChatGPT und Codex helfen beim Entwerfen, Programmieren, Testen und Dokumentieren. Wir entwickeln den Prototyp Schritt für Schritt anhand konkreter Spielsituationen. Ein Beispiel dafür ist die Frage, wie du einen Angreifer allein durch Vorschieben der Karte auswählen kannst, ohne zur Maus zu greifen.
+
+> **Stand des Projekts**  
+> Du kannst Decklisten importieren, Karten scannen und vereinfachte Kämpfe trainieren. Eine vollständige, regelkonforme Partie ist noch nicht möglich. Die Kameraerkennung ist experimentell. Prüfe ihre Vorschläge, bevor du sie bestätigst.
+
+[Direkt loslegen](#schnellstart) · [Decks importieren](#decks-lokal-testen) · [Bot ausprobieren](#bot-training) · [Handy koppeln](#handy-direkt-über-wlan-koppeln) · [Entwicklung](#entwicklung)
+
+## Schnellstart
+
+Für den ersten Test reichen ein PC mit Node.js 22 oder neuer, npm und ein Browser. Öffne ein Terminal im Projektordner und führe diese Befehle aus.
+
 ```bash
 npm install
 npm run dev
 ```
 
-## Projektstruktur
-Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINES.md](./PROJECT_GUIDELINES.md). UI, State und Aktionen sind in `src/ui` und `src/game` getrennt; Einstieg ist `src/main.js`.
+Öffne den von Vite angezeigten lokalen Link. **Für die Demo brauchst du weder Kamera noch Kartenkatalog.** Lass das Panel „Tischkamera“ geöffnet und probiere diese Folge aus.
 
-## Aktueller Stand
-- Tisch-/Duel-UI-Prototyp mit gegnerischer und eigener Hälfte
-- Lebenspunkte, Zugfortschritt und Aktionslog als einfache Demo
-- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Für Kartennamen gibt es einen separaten Scanmodus. Ein begrenzter Trainingszug ist verfügbar. Die vollständige Spielsteuerung fehlt noch.
+| Aktion | Eingabe |
+| --- | --- |
+| Kampfphase beginnen | `B` → `Enter` |
+| Ausgewählte Demo-Kreatur als Angreifer markieren | `A` → `Enter` |
+| Angriff bestätigen | `K` → `Enter` |
+| Zug beenden | `W` → `Enter` |
 
-## Datenschutz
-Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
+Für das Training mit eigenen Listen richte als Nächstes den [Kartenkatalog](#lokalen-kartenkatalog-einrichten) ein. Für den Kameratest kannst du direkt eine [Webcam verwenden](#tischkamera-testen) oder dein [Handy über WLAN verbinden](#handy-direkt-über-wlan-koppeln).
+
+## Was funktioniert schon?
+
+| Bereich | Was du ausprobieren kannst |
+| --- | --- |
+| Spieltisch | Lebenspunkte anpassen, Züge verfolgen und Aktionen im Protokoll prüfen |
+| Decks | Getrennte Listen für dich und den Bot einlesen. Deine physische Hand bleibt dir vorbehalten. |
+| Karten | Deutsche und englische Namen lokal lesen, mit dem Katalog abgleichen und eigene Kartenfotos vergrößern |
+| Kamera | Ziehen, Ausspielen, Drehen und Vorziehen in markierten Bereichen testen |
+| Bot | Dem Bot eine verdeckte Starthand geben, auf Kreaturen reagieren und mit optionalem Kampftraining Angriffe und Blocks üben |
+
+Mulligans, ein vollständiger Stapel mit Prioritätswechseln und zahlreiche Kartenfähigkeiten fehlen noch. Der Katalog kennt deutlich mehr Karten, als der Trainingsbot spielen kann.
 
 ## Lokalen Kartenkatalog einrichten
 
@@ -29,96 +51,15 @@ Nach `npm install` einmal `npm run cards` starten. Das lädt den großen [Scryfa
 - Der lokale Index liegt in `local-data/catalog.json`, außerhalb von Git und Build. Er enthält öffentliche Metadaten ohne Bilder und ohne Regeltexte. Die Handykamera hat keinen Zugriff auf den Index.
 - Der Namensabgleich erfolgt lokal beim Scannen oder Tippen. Bei unklarem Ergebnis den Namen korrigieren oder die Trefferliste nutzen. Der Katalog umfasst alle Kartentypen. Die Spielfeldzuordnung unterstützt bisher einseitige Kreaturen.
 
-## Eigene Kartengrafiken und Kartendaten
-
-Nach dem Update einmal `npm install` ausführen. `npm run dev` und `npm run phone` bereiten die Sprachmodelle lokal vor. Das erste Laden kann länger dauern.
-
-1. Im Seitenbereich die Nummer der eigenen Kreatur auswählen und **Kartengrafik und Name** öffnen. Während der Aufnahme pausiert die Bewegungserkennung.
-2. **Ganze Karte im Rahmen** aktiv lassen. Die Karte hochkant nah an die Kamera halten, **Aufnehmen** drücken und den Ausschnitt prüfen. Alternativ ein eigenes zugeschnittenes Bild über **Bild öffnen** wählen. PNG, JPEG oder WebP bis 12 MB sind möglich.
-3. Für Foto und Daten zusammen **Kartenfoto lesen** wählen und den erkannten Namen sowie den lokalen Treffer prüfen. Der automatische Ausschnitt geht von einer klassischen Namenszeile oben links aus. Für das Foto allein **Bild für Nr. … übernehmen** und mit Enter bestätigen. Ein Klick auf die Karte öffnet die Großansicht. Esc schließt sie. Beim Neuladen gehen die Bilder verloren.
-4. Wenn der Bildausschnitt ungeeignet ist, den Bereich öffnen und **Ganze Karte im Rahmen** abwählen. Nur die Namenszeile ohne Manasymbole einrahmen, Sprache auswählen und **Namen lesen** drücken. Den Text prüfen oder selbst eingeben.
-5. Optional **Bei Scryfall suchen** wählen. Erst diese Aktion sendet den Suchtext an [Scryfall](https://scryfall.com/docs/api). Der Dienst erhält dabei die üblichen Verbindungsdaten. Keine Kamerabilder oder Dateien werden an ihn übertragen. Englisch verwendet eine unscharfe Namenssuche, Deutsch eine exakte Suche. Bei Bedarf den englischen Namen eingeben und Englisch wählen.
-6. Treffer prüfen und einer Nummer zuordnen. Das geht zunächst für einseitige Kreaturen. Name und Werte sind unabhängig vom lokalen Foto. Die Ausgabe oder Illustration wird nicht automatisch identifiziert.
-
-Der Prototyp gibt Hinweise zu Einsatzverzögerung, Eile, Verteidiger und Wachsamkeit anhand der [offiziellen Regeln](https://magic.wizards.com/en/rules), insbesondere 302.6, 702.3, 702.10 und 702.20. Der Demo-Angriff lässt Karten mit dem Datenbankmerkmal Wachsamkeit ungetappt. Die Hinweise sperren keinen Angriff. Schlüsselwörter können bedingt sein. Änderungen durch andere Karten, Kontrollwechsel und doppelseitige Karten werden nicht ausgewertet.
-
-Die Texterkennung nutzt [Tesseract.js](https://github.com/naptha/tesseract.js) lokal. Die Softwarelizenz der Bibliothek umfasst keine fremden Kartengrafiken. Eigene Bilder außerhalb des Projektordners aufbewahren. Dieses Projekt ist unabhängig von Wizards of the Coast.
-
-## Tischkamera testen
-1. Handy über den WLAN-Modus unten koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
-2. Nur im Webcam-Modus unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
-3. Kamera senkrecht fixieren. Bei gleichmäßigem Licht die leere, einfarbige Matte einlernen. Bei Kamerabewegung oder Lichtwechsel erneut einlernen.
-4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
-5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
-6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
-
-Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
-
-## Mehrere Kreaturen mit der Kamera testen
-
-1. Wie oben die leere Matte einlernen. Zwei bis vier kontrastreiche Karten hochkant nebeneinander in die Zone FELD legen. Alle anderen Zonen für diesen Test leer lassen. Beim Drehen sollten die Karten einander nicht berühren.
-2. **M** drücken. Die Nummern im Bild entsprechen den Demo-Kreaturen von links nach rechts, beginnend mit Nr. 1. Kurz ruhig halten und die Zuordnung prüfen.
-3. Eine Karte um 90° drehen. Die passende Kreatur wird markiert. Mit Enter übernehmen oder mit Esc verwerfen. Vor der nächsten Bewegung die Rückfrage abschließen.
-4. Zum Angriff eine ungetappte Kreatur in der Kampfphase in ihrer Spalte nach vorne schieben. Weitere Angreifer einzeln hinzufügen. Mit K und Enter den Angriff bestätigen.
-
-Die Zuordnung basiert auf Positionen. Bei einem Platztausch kann die Kamera die Karten nicht auseinanderhalten. Bei verdeckten Karten pausiert die Erkennung. Nach längerem Sichtverlust oder gleichzeitig erkannten Aktionen mit M neu zuordnen. Die Mehrkartenansicht unterstützt Tappen, Enttappen und Vorziehen. Für Ziehen und Ausspielen alle Karten entfernen und die leere Matte neu einlernen.
-
-## Optische Gesten testen
-
-„Optische Gesten · Test“ vor der Kalibrierung einschalten. Das untere Fünftel des Kamerabilds für Gesten frei halten. Nach dem Umschalten Feldkarten mit M neu zuordnen. Der gelbe Punkt zeigt die erkannte Position. Rot bedeutet, dass die Bewegung zu breit ist oder in den Kartenbereich reicht.
-
-| Bewegung im Kamerabild | Vorschlag |
-| --- | --- |
-| Links zweimal kurz von unten in den Streifen tippen und jeweils ganz zurückziehen | Kampfphase beginnen |
-| Links einmal tippen und zurückziehen | Angriff bestätigen, nur mit ausgewählten Angreifern |
-| Im rechten Abschnitt nahe der Trennlinie beginnen, gleichmäßig bis an den rechten Bildrand wischen und zurückziehen | Zug beenden |
-
-Beim Tippen ungefähr 0,2 Sekunden sichtbar bleiben. Für Doppelklopfen den zweiten Tipp innerhalb von 0,65 Sekunden beginnen. Beim Wischen etwa eine halbe bis eine Sekunde einplanen. Zwischen Gesten eine Sekunde warten. Enter übernimmt, Esc verwirft. Die Kamera wertet nur sichtbare Bewegungen aus. Der tatsächliche Tischkontakt und Geräusche werden nicht gemessen. Keine Mikrofonfreigabe erforderlich. Bei rein senkrechtem Klopfen ohne sichtbares Verlassen des Streifens, Schatten oder zu wenigen Bildern können Gesten ausbleiben oder falsch erkannt werden.
-
-## Tastentest
-Bei geöffnetem Panel nach jedem Kürzel mit Enter bestätigen. D zieht, P spielt eine Demo-Kreatur, T tappt und U enttappt. B simuliert Doppelklopfen, A das Vorziehen, K einmaliges Klopfen bei ausgewählten Angreifern und W das Wischen zum Zugende. Ein bestätigter Angriff tappt die ausgewählten Demo-Kreaturen. Schaden und Blocken sind offen.
-
-Mit `node --test` die synthetischen Tests ausführen, mit `npm run build` den Produktionsbuild erstellen.
-
-Beispiel-Sample-Metadaten liegen als synthetische Vorlage in `tests/fixtures/gesture-samples.example.json`. Reale Aufnahmen bleiben lokal außerhalb Git; niemals private Kameraaufnahmen committen.
-
-## Zusätzliche Gestenvorschläge zur Prüfung
-Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nicht freigegeben** und müssen vom Nutzer geprüft werden:
-- Offene Hand halten → Erkennung pausieren
-- Auf Karte zeigen → Karte auswählen
-- Kleine Kreisbewegung → letzte reversible Aktion zurücknehmen
-- Zwei Finger hoch → Priorität passen
-- Handfläche nach unten → Bestätigung abbrechen
-
-## Handy direkt über WLAN koppeln
-
-Dieser Modus benötigt Node.js 22 oder neuer und ein vom Handy als vertrauenswürdig akzeptiertes HTTPS-Zertifikat für die lokale IPv4-Adresse des PCs. Die App erzeugt oder installiert keine Zertifikate. Ohne passendes Zertifikat bleibt der Webcam-Modus über `npm run dev` verfügbar.
-
-1. PC und Handy ins gleiche private WLAN bringen. Die lokale IPv4-Adresse des PCs ermitteln. Zertifikat und privaten Schlüssel außerhalb des Projekts auf dem PC aufbewahren. Den privaten Schlüssel niemals aufs Handy kopieren.
-2. Neben `package.json` die ignorierte Datei `.env.phone.local` anlegen. Nur lokal die drei Platzhalter ersetzen. Bei Windows-Pfaden sind Schrägstriche möglich.
-
-```dotenv
-PHONE_HOST=LOCAL_IP_PLACEHOLDER
-PHONE_CERT="PATH_TO_CERTIFICATE_PEM"
-PHONE_KEY="PATH_TO_PRIVATE_KEY_PEM"
-```
-
-3. Nach dem Update `npm install` und dann `npm run phone` ausführen. Den angezeigten localhost-Link auf dem PC öffnen. Falls erforderlich, TCP-Port 8443 nur im privaten Netz freigeben. Keine Portweiterleitung einrichten.
-4. „Handy per WLAN koppeln“ wählen. QR-Code privat halten, innerhalb von zwei Minuten scannen und am Handy „Kamera starten“ antippen. Bei einer Zertifikatswarnung abbrechen und Adresse sowie Zertifikat prüfen.
-5. Handy vor dem Start ausrichten und die Seite im Vordergrund lassen. Sobald das Bild am PC erscheint, mit Schritt 3 unter „Tischkamera testen“ fortfahren.
-6. Zum Beenden Stopp drücken und den Server mit Strg+C schließen. Nach einem Verbindungsabbruch erneut koppeln. Nach Änderungen am Code den Server neu starten.
-
-Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder ohne Audio an den PC. Der Server hält nur das letzte Bild im Arbeitsspeicher. Eine neue Kopplung ersetzt die alte. Wenn der PC nicht mehr abfragt, verfällt die Sitzung nach sechs Sekunden, bei fehlenden Handybildern nach zehn Sekunden. Die Kamera kann bei Netzproblemen bis zum nächsten fehlgeschlagenen Sendeversuch aktiv bleiben.
-
 ## Decks lokal testen
 
 Nach `npm run cards` oben **Decks** öffnen. Unter „Dein physisches Deck“ oder „Bot-Deck“ eine Liste einfügen oder als reine Textdatei laden. Texte bleiben in diesem Tab. Leere Listen lassen die jeweilige Seite im Demomodus.
 
 - Je Zeile Anzahl und vollständiger Kartenname. Auch `4x CARD_NAME` und `4 CARD_NAME (SET) 123` werden gelesen. Set und Nummer werden für die Zuordnung ignoriert.
 - Namen werden exakt mit dem lokalen Katalog abgeglichen. Fehler mit Zeilennummer korrigieren. Ab der Überschrift Sideboard werden Mengen separat gezählt und nicht mitgemischt.
-- Ein Testdeck braucht 7 bis 1.000 Hauptdeckkarten. Das ist eine technische Testgrenze. Es gibt keine Prüfung auf Formatlegalität.
+- Ein Testdeck braucht 7 bis 1.000 Hauptdeckkarten. Diese Grenze gilt für den Prototyp. Es gibt keine Prüfung auf Formatlegalität.
 - **Neuen Decktest starten** setzt den Tisch zurück. Physisch selbst mischen und sieben ziehen. Die App zählt die Hand und zeigt beim Scannen, ob eine Karte auf der Liste steht. Die erste Kreatur mit P und Enter anlegen und dann zuordnen.
-- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. Ohne Bot-Training zieht **Bot zieht** eine weitere Karte. Restart mischt die aktiven Listen erneut. Mulligans fehlen noch.
+- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. Wenn das Bot-Training deaktiviert ist, ziehst du über **Bot zieht** eine Karte für den Gegner. **Restart** mischt das digitale Deck neu und setzt die Zähler zurück. Mulligans fehlen noch.
 
 Private Deckdateien außerhalb des Projekts aufbewahren. Nach dem Neuladen die Listen neu einlesen.
 
@@ -143,3 +84,124 @@ Unter **Decks** eine Bot-Liste laden und **Bot-Training** sowie **Kampftraining*
 Die Strategie prüft bis acht einsatzbereite Kreaturen alle Angriffsgruppen. Bei größeren Feldern betrachtet sie die stärkste Kreatur, die stärkere Hälfte und die gesamte Gruppe. Sie schätzt mögliche Blocks, Verluste und Gegenangriffe. Für Blocks werden die stärksten Angreifer zuerst betrachtet. Die Schätzung kann bessere Züge übersehen.
 
 Grenzen des Trainings sind ein Blocker pro Angreifer, gleichzeitiger Schaden und feste Werte. Eile, Verteidiger und Wachsamkeit werden vereinfacht aus dem Katalog gelesen. Flugfähigkeit, Trampelschaden, Erstschlag, Marken, variable Werte, Auslöser, Reaktionszauber und weitere Sonderregeln werden im Kampf nicht simuliert.
+
+## Handy direkt über WLAN koppeln
+
+Dieser Modus benötigt Node.js 22 oder neuer und ein vom Handy als vertrauenswürdig akzeptiertes HTTPS-Zertifikat für die lokale IPv4-Adresse des PCs. Die App erzeugt oder installiert keine Zertifikate. Ohne passendes Zertifikat bleibt der Webcam-Modus über `npm run dev` verfügbar.
+
+1. PC und Handy ins gleiche private WLAN bringen. Die lokale IPv4-Adresse des PCs ermitteln. Zertifikat und privaten Schlüssel außerhalb des Projekts auf dem PC aufbewahren. Den privaten Schlüssel niemals aufs Handy kopieren.
+2. Neben `package.json` die ignorierte Datei `.env.phone.local` anlegen. Nur lokal die drei Platzhalter ersetzen. Bei Windows-Pfaden sind Schrägstriche möglich.
+
+```dotenv
+PHONE_HOST=LOCAL_IP_PLACEHOLDER
+PHONE_CERT="PATH_TO_CERTIFICATE_PEM"
+PHONE_KEY="PATH_TO_PRIVATE_KEY_PEM"
+```
+
+3. Nach dem Update `npm install` und dann `npm run phone` ausführen. Den angezeigten localhost-Link auf dem PC öffnen. Falls erforderlich, TCP-Port 8443 nur im privaten Netz freigeben. Keine Portweiterleitung einrichten.
+4. „Handy per WLAN koppeln“ wählen. QR-Code privat halten, innerhalb von zwei Minuten scannen und am Handy „Kamera starten“ antippen. Bei einer Zertifikatswarnung abbrechen und Adresse sowie Zertifikat prüfen.
+5. Handy vor dem Start ausrichten und die Seite im Vordergrund lassen. Sobald das Bild am PC erscheint, mit Schritt 3 unter „Tischkamera testen“ fortfahren.
+6. Zum Beenden Stopp drücken und den Server mit Strg+C schließen. Nach einem Verbindungsabbruch erneut koppeln. Nach Änderungen am Code den Server neu starten.
+
+Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder ohne Audio an den PC. Der Server hält nur das letzte Bild im Arbeitsspeicher. Eine neue Kopplung ersetzt die alte. Wenn der PC nicht mehr abfragt, verfällt die Sitzung nach sechs Sekunden, bei fehlenden Handybildern nach zehn Sekunden. Die Kamera kann bei Netzproblemen bis zum nächsten fehlgeschlagenen Sendeversuch aktiv bleiben.
+
+## Tischkamera testen
+
+1. Handy über den WLAN-Modus koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
+2. Nur im Webcam-Modus unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
+3. Kamera senkrecht fixieren. Bei gleichmäßigem Licht die leere, einfarbige Matte einlernen. Bei Kamerabewegung oder Lichtwechsel erneut einlernen.
+4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
+5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
+6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
+
+Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+
+## Eigene Kartengrafiken und Kartendaten
+
+`npm run dev` und `npm run phone` bereiten die Sprachmodelle lokal vor. Das erste Laden kann länger dauern.
+
+1. Im Seitenbereich die Nummer der eigenen Kreatur auswählen und **Kartengrafik und Name** öffnen. Während der Aufnahme pausiert die Bewegungserkennung.
+2. **Ganze Karte im Rahmen** aktiv lassen. Die Karte hochkant nah an die Kamera halten, **Aufnehmen** drücken und den Ausschnitt prüfen. Alternativ ein eigenes zugeschnittenes Bild über **Bild öffnen** wählen. PNG, JPEG oder WebP bis 12 MB sind möglich.
+3. Für Foto und Daten zusammen **Kartenfoto lesen** wählen und den erkannten Namen sowie den lokalen Treffer prüfen. Der automatische Ausschnitt geht von einer klassischen Namenszeile oben links aus. Für das Foto allein **Bild für Nr. … übernehmen** und mit Enter bestätigen. Ein Klick auf die Karte öffnet die Großansicht. Esc schließt sie. Beim Neuladen gehen die Bilder verloren.
+4. Wenn der Bildausschnitt ungeeignet ist, den Bereich öffnen und **Ganze Karte im Rahmen** abwählen. Nur die Namenszeile ohne Manasymbole einrahmen, Sprache auswählen und **Namen lesen** drücken. Den Text prüfen oder selbst eingeben.
+5. Optional **Bei Scryfall suchen** wählen. Erst diese Aktion sendet den Suchtext an [Scryfall](https://scryfall.com/docs/api). Der Dienst erhält dabei die üblichen Verbindungsdaten. Keine Kamerabilder oder Dateien werden an ihn übertragen. Englisch verwendet eine unscharfe Namenssuche, Deutsch eine exakte Suche. Bei Bedarf den englischen Namen eingeben und Englisch wählen.
+6. Treffer prüfen und einer Nummer zuordnen. Das geht zunächst für einseitige Kreaturen. Name und Werte sind unabhängig vom lokalen Foto. Die Ausgabe oder Illustration wird nicht automatisch identifiziert.
+
+Der Prototyp gibt Hinweise zu Einsatzverzögerung, Eile, Verteidiger und Wachsamkeit anhand der [offiziellen Regeln](https://magic.wizards.com/en/rules), insbesondere 302.6, 702.3, 702.10 und 702.20. Der Demo-Angriff lässt Karten mit dem Datenbankmerkmal Wachsamkeit ungetappt. Im optionalen Kampftraining können Einsatzverzögerung und Verteidiger einen Angriff verhindern. Schlüsselwörter können bedingt sein. Änderungen durch andere Karten, Kontrollwechsel und doppelseitige Karten werden nicht ausgewertet.
+
+Die Texterkennung nutzt [Tesseract.js](https://github.com/naptha/tesseract.js) lokal. Die Softwarelizenz der Bibliothek umfasst keine fremden Kartengrafiken. Eigene Bilder außerhalb des Projektordners aufbewahren. Dieses Projekt ist unabhängig von Wizards of the Coast.
+
+## Mehrere Kreaturen mit der Kamera testen
+
+1. Wie oben die leere Matte einlernen. Zwei bis vier kontrastreiche Karten hochkant nebeneinander in die Zone FELD legen. Alle anderen Zonen für diesen Test leer lassen. Beim Drehen sollten die Karten einander nicht berühren.
+2. **M** drücken. Die Nummern im Bild entsprechen den Demo-Kreaturen von links nach rechts, in der Reihenfolge der verfügbaren Nummern. Kurz ruhig halten und die Zuordnung prüfen.
+3. Eine Karte um 90° drehen. Die passende Kreatur wird markiert. Mit Enter übernehmen oder mit Esc verwerfen. Vor der nächsten Bewegung die Rückfrage abschließen.
+4. Zum Angriff eine ungetappte Kreatur in der Kampfphase in ihrer Spalte nach vorne schieben. Weitere Angreifer einzeln hinzufügen. Mit K und Enter den Angriff bestätigen.
+
+Die Zuordnung basiert auf Positionen. Bei einem Platztausch kann die Kamera die Karten nicht auseinanderhalten. Bei verdeckten Karten pausiert die Erkennung. Nach längerem Sichtverlust oder gleichzeitig erkannten Aktionen mit M neu zuordnen. Die Mehrkartenansicht unterstützt Tappen, Enttappen und Vorziehen. Für Ziehen und Ausspielen alle Karten entfernen und die leere Matte neu einlernen.
+
+## Optische Gesten testen
+
+„Optische Gesten · Test“ vor der Kalibrierung einschalten. Das untere Fünftel des Kamerabilds für Gesten frei halten. Nach dem Umschalten Feldkarten mit M neu zuordnen. Der gelbe Punkt zeigt die erkannte Position. Rot bedeutet, dass die Bewegung zu breit ist oder in den Kartenbereich reicht.
+
+| Bewegung im Kamerabild | Vorschlag |
+| --- | --- |
+| Links zweimal kurz von unten in den Streifen tippen und jeweils ganz zurückziehen | Kampfphase beginnen |
+| Links einmal tippen und zurückziehen | Angriff bestätigen, nur mit ausgewählten Angreifern |
+| Im rechten Abschnitt nahe der Trennlinie beginnen, gleichmäßig bis an den rechten Bildrand wischen und zurückziehen | Zug beenden |
+
+Beim Tippen ungefähr 0,2 Sekunden sichtbar bleiben. Für Doppelklopfen den zweiten Tipp innerhalb von 0,65 Sekunden beginnen. Beim Wischen etwa eine halbe bis eine Sekunde einplanen. Zwischen Gesten eine Sekunde warten. Enter übernimmt, Esc verwirft. Die Kamera wertet nur sichtbare Bewegungen aus. Der tatsächliche Tischkontakt und Geräusche werden nicht gemessen. Keine Mikrofonfreigabe erforderlich. Bei rein senkrechtem Klopfen ohne sichtbares Verlassen des Streifens, Schatten oder zu wenigen Bildern können Gesten ausbleiben oder falsch erkannt werden.
+
+## Tastentest
+
+Bei geöffnetem Kamerapanel simulieren die Tasten die entsprechenden Bewegungen. Bestätige jeden Vorschlag mit `Enter`. Mit `Esc` verwirfst du ihn. `Z` nimmt die letzte direkt zuvor bestätigte Testaktion zurück.
+
+| Taste | Aktion |
+| --- | --- |
+| `D` / `P` | Karte ziehen / Demo-Kreatur ausspielen |
+| `T` / `U` | Tappen / Enttappen |
+| `B` / `A` / `K` | Kampfphase beginnen / Angreifer wählen / Angriff bestätigen |
+| `W` | Zug beenden |
+| `M` | Sichtbare Feldkarten neu zuordnen |
+| `R` | Im Bot-Training die angezeigte Kreatur verrechnen oder den angezeigten Schaden bestätigen |
+
+## Zusätzliche Gestenvorschläge zur Prüfung
+
+Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nicht freigegeben** und müssen vom Nutzer geprüft werden.
+
+- Offene Hand halten → Erkennung pausieren
+- Auf Karte zeigen → Karte auswählen
+- Kleine Kreisbewegung → letzte reversible Aktion zurücknehmen
+- Zwei Finger hoch → Priorität passen
+- Handfläche nach unten → Bestätigung abbrechen
+
+## Datenschutz
+
+Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
+
+Decklisten und eigene Kartenbilder bleiben in der laufenden Browsersitzung. Bei der WLAN-Kopplung gehen Kamerabilder im lokalen Netz an den PC. Für den Katalogdownload und die optionale Online-Namenssuche kontaktiert die App Scryfall. Die Texterkennung selbst läuft lokal.
+
+## Entwicklung
+
+| Pfad | Aufgabe |
+| --- | --- |
+| `src/main.js`, `src/app.js` | Einstieg und Zusammenspiel der Module |
+| `src/ui/`, `src/styles/` | Spieltisch, Dialoge und Bedienung |
+| `src/game/`, `src/bot/`, `src/decks/` | Spielzustand, Trainingsstrategie und Deckverwaltung |
+| `src/camera/`, `src/recognition/`, `src/interaction/` | Kamerabild, Erkennung und Bestätigung von Aktionen |
+| `src/services/`, `scripts/` | Kartendaten, Katalogimport und lokale OCR-Modelle |
+| `phone/`, `server/` | Handyseite und lokale Verbindung zum Spieltisch |
+| `tests/` | Automatisierte Tests mit synthetischen Daten |
+
+Die [Projektleitlinien](./PROJECT_GUIDELINES.md) beschreiben die verbindliche Dateistruktur und den Umgang mit privaten Daten. Eine synthetische Vorlage für Gestenbeispiele liegt unter `tests/fixtures/gesture-samples.example.json`.
+
+```bash
+node --test
+npm run build
+```
+
+Die Tests prüfen unter anderem Kartenbewegungen, Gesten, Deckimport und Kampfentscheidungen. Wie zuverlässig die Kamera auf einer bestimmten Matte arbeitet, hängt auch von Licht, Kamerawinkel und Abstand ab.
+
+## Über das Projekt
+
+TryYourDeck ist ein unabhängiges, inoffizielles Fanprojekt zu Magic: The Gathering. Es wird von Wizards of the Coast weder unterstützt noch gesponsert. Die Rechte an Magic: The Gathering und den zugehörigen Kartengrafiken liegen bei den jeweiligen Rechteinhabern. Das Repository enthält keine Sammlung offizieller Kartenbilder.
