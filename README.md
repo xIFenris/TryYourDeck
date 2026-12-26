@@ -31,3 +31,13 @@ Ziel ist eine weitgehend mausfreie Bedienung. Die erste Gestenliste und die Sich
 - Deckkarte in Hand bewegen → Ziehen
 
 Beispiel-Sample-Metadaten liegen als synthetische Vorlage in `tests/fixtures/gesture-samples.example.json`. Reale Aufnahmen bleiben lokal außerhalb Git; niemals private Kameraaufnahmen committen.
+
+## Zusätzliche Gestenvorschläge zur Prüfung
+Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nicht freigegeben** und müssen vom Nutzer geprüft werden:
+- Offene Hand halten → Erkennung pausieren
+- Auf Karte zeigen → Karte auswählen
+- Kleine Kreisbewegung → letzte reversible Aktion zurücknehmen
+- Zwei Finger hoch → Priorität passen
+- Handfläche nach unten → Bestätigung abbrechen
+
+Die aktuellen Dateien liefern nur Platzhalter-Events und eine sichere Pending-Confirmation-Schnittstelle. Es gibt noch keine echte Vision-/Gestenerkennung oder automatische Spielaktion.
