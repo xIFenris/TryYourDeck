@@ -1,0 +1,40 @@
+import { resolvePracticeTurn } from "../bot/practice-turn.js";
+
+export function renderBotField(deck, phase) {
+  if (!deck?.practice) return;
+  for (const [selector, cards] of [[".op-creatures",deck.field], [".op-lands",deck.lands]]) {
+    const row = document.querySelector(selector);
+    row.classList.add("practice-row");
+    for (const item of cards) {
+      const card = item.card ?? item;
+      const label = document.createElement("span");
+      label.className = item.color ? "resource" : "bot-creature";
+      if (item.tapped) label.classList.add("spent");
+      label.textContent = item.color ? card.name + (item.tapped ? " ↷" : "") : card.name + " " + card.stats;
+      label.title = [card.name, card.type, card.mana, card.stats].join(" · ");
+      row.append(label);
+    }
+    row.scrollLeft = row.scrollWidth;
+  }
+  document.querySelector(".op-grave .mini-pile").textContent = deck.graveyard.length;
+  const indicator = document.querySelector(".stack-label");
+  indicator.textContent = deck.pending ? "Reaktion möglich" : "Bot-Training";
+  document.querySelector("#bot-action").hidden = true;
+  const button = document.querySelector("#next-turn");
+  button.disabled = Boolean(deck.pending || phase === "BOT_EMPTY");
+  if (deck.pending) {
+    const response = document.createElement("section");
+    response.id = "bot-response";
+    response.innerHTML = `<small>BOT · KREATUR</small><strong></strong><p>Reaktionen am Tisch selbst abwickeln. Dann Ergebnis wählen.</p>
+      <button id="resolve">Verrechnen · R</button> <button id="counter">Neutralisiert</button>`;
+    response.querySelector("strong").textContent = [deck.pending.name,deck.pending.mana,deck.pending.stats].join(" · ");
+    document.querySelector(".arena").append(response);
+  }
+}
+
+export function bindBotResponse(getState, setState) {
+  const resolve = document.querySelector("#resolve");
+  if (!resolve) return;
+  resolve.onclick = () => setState(resolvePracticeTurn(getState()));
+  document.querySelector("#counter").onclick = () => setState(resolvePracticeTurn(getState(),true));
+}

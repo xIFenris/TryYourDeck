@@ -179,3 +179,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 ### Deckverwaltung
 - `src/decks/parse.js` löst Deckzeilen nur lokal auf. `session.js` trennt physische Handzähler von digitalen Bot-Karten. Der Bot darf keine Informationen zur physischen Hand erhalten.
 - `src/ui/deck-dialog.js` und `src/styles/decks.css` kapseln Eingabe und Prüfung. Keine Decklisten speichern, hochladen oder protokollieren. Tests in `tests/cards/deck.test.js` bleiben synthetisch.
+
+### Bot-Training
+- `src/bot/strategy.js` plant ausschließlich aus Bot-Hand und offenen Ressourcen. Keine Spielerhand, Kamera oder Bibliotheksreihenfolge an die Planung reichen.
+- `src/bot/practice-turn.js` verwaltet Zug, Kosten und offene Reaktion. Solange die Antwort aussteht, dürfen Zugende und Kameravorschläge keinen weiteren Zug auslösen.
+- `src/ui/bot-field.js` und `src/styles/bot.css` zeigen nur offene Karten. Tests in `tests/cards/bot.test.js` überprüfen Ressourcen, verdeckte Daten und den Übergang zwischen Zügen.

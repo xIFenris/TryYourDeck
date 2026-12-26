@@ -14,7 +14,7 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 ## Aktueller Stand
 - Tisch-/Duel-UI-Prototyp mit gegnerischer und eigener Hälfte
 - Lebenspunkte, Zugfortschritt und Aktionslog als einfache Demo
-- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Für Kartennamen gibt es einen separaten Scanmodus. Bot-Engine und vollständige Spielregeln fehlen noch.
+- Lokale Tischkamera mit experimenteller Bewegungserkennung für einzelne Karten und mehrere Feldkarten. Für Kartennamen gibt es einen separaten Scanmodus. Ein begrenzter Trainingszug ist verfügbar. Die vollständige Spielsteuerung fehlt noch.
 
 ## Datenschutz
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
@@ -118,6 +118,16 @@ Nach `npm run cards` oben **Decks** öffnen. Unter „Dein physisches Deck“ od
 - Namen werden exakt mit dem lokalen Katalog abgeglichen. Fehler mit Zeilennummer korrigieren. Ab der Überschrift Sideboard werden Mengen separat gezählt und nicht mitgemischt.
 - Ein Testdeck braucht 7 bis 1.000 Hauptdeckkarten. Das ist eine technische Testgrenze. Es gibt keine Prüfung auf Formatlegalität.
 - **Neuen Decktest starten** setzt den Tisch zurück. Physisch selbst mischen und sieben ziehen. Die App zählt die Hand und zeigt beim Scannen, ob eine Karte auf der Liste steht. Die erste Kreatur mit P und Enter anlegen und dann zuordnen.
-- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. **Bot zieht** zieht eine weitere Karte. Restart mischt die aktiven Listen erneut. Automatische Spielzüge und Mulligans fehlen noch.
+- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. Ohne Bot-Training zieht **Bot zieht** eine weitere Karte. Restart mischt die aktiven Listen erneut. Mulligans fehlen noch.
 
 Private Deckdateien außerhalb des Projekts aufbewahren. Nach dem Neuladen die Listen neu einlesen.
+
+## Bot-Training
+
+Im Deckdialog eine Bot-Liste laden und das Häkchen **Bot-Training** gesetzt lassen. Für einen kurzen Test eignen sich Standardländer und günstige einfarbige Kreaturen. Der Spieler beginnt. **End turn** oder W und Enter starten den Trainingszug.
+
+Der Bot macht seine Länder wieder verfügbar, zieht und wählt bis zu ein Standardland und eine bezahlbare Kreatur. Er bevorzugt die teuerste bezahlbare Option. Die Planung nutzt nur seine eigene Hand und seine Länder. Bereits ausgegebene Ressourcen sind mit ↷ markiert. Ist kein Ziehen mehr möglich, endet der Decktest.
+
+Vor einer Kreatur pausiert der Test. Eigene Reaktionen am Tisch abwickeln. **R** oder **Verrechnen** legt die Kreatur ins Spiel, **Neutralisiert** legt sie auf den Bot-Friedhof. Danach die eigenen physischen Karten prüfen und gegebenenfalls enttappen.
+
+Unterstützt werden die fünf gewöhnlichen Standardlandtypen, ihre verschneiten Varianten und Ödnis sowie einfache numerische, farbige und farblose Kosten. Andere Kosten, zusätzliche Bedingungen, Fähigkeiten, Angriffe, Blocker und automatisches Abwickeln von Reaktionen fehlen. Unbekannte Optionen bleiben auf der Hand. Ein Trainingszug ersetzt keine vollständige Partie.

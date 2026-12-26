@@ -22,7 +22,9 @@ export function parseDeck(text, catalog) {
     const candidates = catalog.search(title).filter(card => card.names.some(name => normalizeName(name) === key));
     // A standalone title takes precedence over a face of a double-sided printing.
     const complete = candidates.filter(card => !card.name.includes(" // ") || normalizeName(card.name) === key);
-    const matches = complete.length ? complete : candidates;
+    const titles = complete.length ? complete : candidates;
+    const regular = titles.filter(card => !/^(?:Token|Emblem|Card)\b/.test(card.type ?? ""));
+    const matches = regular.length ? regular : titles;
     if (matches.length !== 1) {
       errors.push("Zeile " + (i+1) + (matches.length ? " · mehrdeutig" : " · unbekannt"));
       continue;

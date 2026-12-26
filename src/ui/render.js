@@ -1,3 +1,4 @@
+import { renderBotField } from "./bot-field.js";
 import { displayPicture } from "./card-picture.js";
 // UI-only rendering. Game state and rules live in src/game/.
 export function renderGame(state) {
@@ -22,6 +23,7 @@ export function renderGame(state) {
  <div class="player-info"><div class="portrait you">Y</div><div><b>You</b><small>Your physical deck</small></div><div class="life"><button data-life="player" data-delta="-1">−</button><strong id="player-life">${state.players.player.life}</strong><button data-life="player" data-delta="1">+</button><span>♥</span></div><div class="mana"><i></i><i></i><i></i><i></i><i></i></div></div>
 </section></main>
 <section class="controls"><div class="camera"><button id="camera-help">Kamera &amp; Gestentest</button></div><div class="game-actions"><div class="log" id="log">${state.log.slice(0,5).map(entry=>`<p><i>Turn ${entry.turn}</i> ${entry.message}</p>`).join("")}</div><button id="bot-action" ${state.botDeck && !state.botDeck.library.length ? "disabled" : ""}>${state.botDeck ? "Bot zieht" : "Bot action"}</button><button class="next" id="next-turn">End turn ↗</button></div></section><footer>TryYourDeck <span>Prototype · Inspired by digital card battlers</span></footer>`;
+  renderBotField(state.botDeck, state.phase);
   app.querySelectorAll(".my-card").forEach((element, index) => {
     const card = state.creatures[index];
     if (card.picture) return displayPicture(element, card);

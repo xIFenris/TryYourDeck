@@ -68,7 +68,7 @@ export function mountLab(getState, setState) {
   }
 
   function suggest(event) {
-    if (queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
+    if (getState().phase.startsWith("BOT_") || queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
     const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
     if (event.source === "camera" && event.intent === "CONFIRM_ATTACK" && !getState().attackers.length) return;
     if (targeted && event.targetId != null) {
@@ -113,6 +113,9 @@ export function mountLab(getState, setState) {
   document.addEventListener("keydown", event => {
     if (document.querySelector("dialog[open]") || panel.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
+    if (key === "r" && !event.target.matches("input,select,textarea")) {
+      return document.querySelector("#resolve")?.click();
+    }
     if (event.target.closest("#card-search") && key !== "escape" && el("card-search").open) return;
     if (key === "escape") return clear("Verworfen");
     if (key === "enter" && queue.current()) {

@@ -9,6 +9,7 @@ export function mountDeckDialog(onStart) {
       <header><h2>Decktest</h2><button type="button" id="cancel-decks">Schließen</button></header>
       <p>Listen bleiben in diesem Tab. Leere Seiten verwenden die Demo. Ein neuer Test setzt den Tisch zurück.</p>
       <div class="deck-lists"></div>
+      <label><input id="practice" type="checkbox" checked> Bot-Training · nach deinem Zug ziehen, ein Standardland und bis zu eine Kreatur spielen</label>
       <p id="deck-status" role="status">Lokaler Katalog wird geladen …</p>
       <button type="submit" disabled>Neuen Decktest starten</button>
     </form>`;
@@ -82,14 +83,14 @@ export function mountDeckDialog(onStart) {
     validate();
     if (submit.disabled) return;
     dialog.close();
-    onStart({ player:drafts.player.deck, bot:drafts.bot.deck });
+    onStart({ player:drafts.player.deck, bot:drafts.bot.deck, practice:form.querySelector("#practice").checked });
   };
   form.querySelector("#cancel-decks").onclick = () => dialog.close();
   return async () => {
     dialog.showModal();
     try {
       catalog = await loadCatalog();
-      status.textContent = "Sieben Startkarten · Keine Formatprüfung · Bot zieht auf Knopfdruck";
+      status.textContent = "Sieben Startkarten · Keine Formatprüfung · Ohne Training zieht der Bot per Klick";
       validate();
     } catch { status.textContent = "Bitte npm run cards ausführen und neu laden."; }
   };

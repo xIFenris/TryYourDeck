@@ -2,6 +2,7 @@ import { endTurn } from "./actions.js";
 
 // Each slot represents one of the player's demo creatures. No card identity inferred.
 export function applyTableAction(state, { intent, targetId, identity, picture }) {
+  if (state.phase === "BOT_EMPTY" || state.phase === "BOT_RESPONSE") return state;
   const player = state.players.player;
   const card = state.creatures.find(item => item.id === targetId);
   const selected = state.attackers.includes(targetId);

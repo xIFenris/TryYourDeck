@@ -1,4 +1,4 @@
-// Explicit game actions. Rule validation will be added in game/rules/.
+import { beginPracticeTurn } from "../bot/practice-turn.js";
 export function changeLife(state, playerId, delta) {
   const player = state.players[playerId];
   if (!player) return state;
@@ -9,6 +9,7 @@ export function changeLife(state, playerId, delta) {
   };
 }
 export function endTurn(state) {
+  if (state.botDeck?.practice) return beginPracticeTurn(state);
   const turn = state.turn + 1;
   return { ...state, turn, attackers: [], phase: "MAIN_PHASE", log: [{ turn, message: "You end your turn." }, ...state.log] };
 }

@@ -1,0 +1,10 @@
+.opponent .practice-row {gap:6px;overflow-x:auto;justify-content:safe center;scrollbar-width:thin}
+.practice-row span {flex-shrink:0;display:grid;place-items:center;text-align:center;border-radius:6px;font:600 11px/1.3 system-ui}
+.practice-row .bot-creature {width:74px;height:86px;padding:4px;overflow:hidden;background:linear-gradient(145deg,#583635,#223139);border:1px solid #d59d75}
+.practice-row .resource {padding:6px 10px;background:#243c34;color:#b9ffcf;border:1px solid #557565}
+.practice-row .spent {opacity:.65;color:#f7d8ac;background:#443630}
+#bot-response {position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(410px,92%);background:#151a19;color:#dce7dc;border:1px solid #b99264;border-radius:12px;padding:16px;text-align:center;box-shadow:0 12px 40px #000b;font:14px system-ui}
+#bot-response small {color:#ebc28b;letter-spacing:2px}
+#bot-response strong {display:block;margin-top:8px;font-size:18px}
+#bot-response button {border:none;border-radius:6px;padding:9px 12px;background:#394441;color:white;cursor:pointer}
+#bot-response #resolve {background:#8ad6b7;color:#10271e}
