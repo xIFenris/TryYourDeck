@@ -70,7 +70,9 @@ export function mountDeckDialog(onStart) {
       if (guided.checked && side === "bot") {
         const answers = deck.entries.reduce((n,{card,count})=>n+(card.counterCreature ? count : 0),0);
         field.info.textContent += " · Erkannte Gegenzauber im Hauptdeck " + answers;
-        if (!answers) field.info.textContent += " · Bei altem Katalog npm run cards erneut ausführen.";
+        const spells = deck.entries.reduce((n,{card,count})=>n+(card.effect ? count : 0),0);
+        field.info.textContent += " · Gezielte Zauber " + spells;
+        if (!answers && !spells) field.info.textContent += " · Bei altem Katalog npm run cards erneut ausführen.";
       }
     }
     submit.disabled = !count || !valid || (guided.checked && count !== 2);

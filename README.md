@@ -83,7 +83,15 @@ Der Bot prüft seine Hand, die verfügbaren Manafarben und die Bedrohung durch d
 
 Im Reaktionsfenster siehst du Gegenzauber und Ziel. Mit **R** verrechnest du den Gegenzauber und legst deine Kreatur auf den Friedhof. Hast du ihn am Tisch abgewehrt, wähle **Gegenzauber manuell gestoppt**. Dann kommt deine Kreatur ins Spiel. Zusätzliche Handkarten und Kosten deiner manuellen Antwort erfasst die App nicht. In beiden Fällen geht es in derselben Hauptphase weiter.
 
-Mit `node --test tests/cards/self-play.test.js` laufen 60 reproduzierbare Testpartien mit synthetischen Decks, wechselndem Startspieler und den Strategien Aggro und Control. 20 davon enthalten Gegenzauber. Der Test kontrolliert nach jedem Schritt die Kartenanzahl auf beiden Seiten.
+### Gezielte Zauber im Bot-Zug
+
+Nach dem Katalogupdate zeigt **Gezielte Zauber** die Zahl unterstützter Karten in der Bot-Liste. Im geführten Training spielt der Bot einfache Spontanzauber und Hexereien in seiner Hauptphase. Unterstützt sind bedingungsloses Zerstören einer Kreatur und eine feste Schadensmenge auf ein einzelnes Ziel ohne Zusatzeffekt.
+
+Der Bot priorisiert tödlichen Spielerschaden. Sonst bewertet er Kreaturen nach Stärke, Widerstandskraft, Wachsamkeit und Tappzustand. Schaden auf Kreaturen plant er nur, wenn der einzelne Zauber ausreicht. Kreaturen mit erkannten Schutzfähigkeiten wie Abwehr oder Unzerstörbarkeit lässt er vorsorglich aus. Nicht alle Sonderregeln werden erkannt.
+
+Prüfe Ziel und Wirkung im Reaktionsfenster. **R** bestätigt die Verrechnung. Lege die angezeigte Kreatur anschließend auf deinen Friedhof. Bei **Neutralisiert** bleibt das Ziel unverändert und der Bot bekommt sein Mana nicht zurück.
+
+Mit `node --test tests/cards/self-play.test.js` laufen 80 reproduzierbare Testpartien mit synthetischen Decks, wechselndem Startspieler und den Strategien Aggro und Control. 20 davon enthalten Gegenzauber und weitere 20 gezielte Zauber. Der Test kontrolliert nach jedem Schritt die Kartenanzahl auf beiden Seiten.
 
 ## Bot-Training
 

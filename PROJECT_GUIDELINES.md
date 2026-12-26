@@ -210,3 +210,9 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/services/scryfall.js` leitet die Merkmale `counterCreature` und `uncounterable` beim Import ab. Keine Regeltexte im Index speichern. Unklare Effekte ignorieren.
 - `src/bot/reactions.js` plant mit eigener Hand, verfügbaren Ländern und öffentlichen Kampfwerten. Keine verdeckten Spielerdaten, Kamerabilder oder Bibliotheksreihenfolgen einbeziehen.
 - `src/game/guided-response.js` hält die Kreatur bis zur Entscheidung außerhalb des Spielfelds. Mana einmal bezahlen und nach der Auflösung in dieselbe Hauptphase zurückkehren. Oberfläche in `src/ui/bot-field.js`, synthetische Tests in `tests/cards/reactions.test.js` und `tests/cards/self-play.test.js`.
+
+### Gezielte Bot-Zauber
+
+- `src/services/scryfall.js` erkennt ausschließlich eindeutige Einzeleffekte und speichert nur strukturierte Merkmale.
+- `src/bot/targeting.js` bewertet sichtbare Ziele und prüft Mana. Keine privaten Informationen oder Modellaufrufe für die Zielauswahl verwenden.
+- `src/game/targeted-spell.js` verrechnet eine bestätigte Aktion anhand der Karteninstanz. Neutralisieren verbraucht den Zauber und das bereits bezahlte Mana. Einzeltests in `tests/cards/targeting.test.js`, Partietests in `tests/cards/self-play.test.js`.

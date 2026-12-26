@@ -37,12 +37,24 @@ export function renderBotField(deck, phase) {
     response.id = "bot-response";
     response.innerHTML = `<small>BOT · KREATUR</small><strong></strong><p>Reaktionen am Tisch selbst abwickeln. Dann Ergebnis wählen.</p>
       <button id="resolve">Verrechnen · R</button> <button id="counter">Neutralisiert</button>`;
-    response.querySelector("strong").textContent = [deck.pending.name,deck.pending.mana,deck.pending.stats].join(" · ");
+    response.querySelector("strong").textContent = [deck.pending.name,deck.pending.mana,deck.pending.stats].filter(Boolean).join(" · ");
     document.querySelector(".arena").append(response);
   }
 }
 
 export function bindBotResponse(getState, setState) {
+  const state = getState();
+  if (state.phase === "BOT_RESPONSE" && state.botDeck.target) {
+    const {pending,target} = state.botDeck;
+    const panel = document.querySelector("#bot-response");
+    panel.querySelector("small").textContent = "BOT · ZAUBER";
+    const unit = state.creatures.find(item=>item.id === target.id);
+    const label = target.player ? "Du" : "Nr. " + target.id + " · " + unit.identity.name;
+    const result = pending.effect.destroy ? "Zerstören" : pending.effect.damage + " Schaden";
+    panel.querySelector("p").textContent = label + " · " + result +
+      (target.player ? " · Leben " + state.players.player.life + " → " +
+        (state.players.player.life - pending.effect.damage) : " · Bei Verrechnung ablegen");
+  }
   if (getState().phase === "BOT_REACTION") {
     const {answer,creature} = getState().reaction;
     const panel = document.createElement("section");

@@ -1,3 +1,14 @@
+function targetedEffect(raw,text) {
+  if (raw.card_faces || !["Instant","Sorcery"].includes(raw.type_line)) return;
+  if (text === "Destroy target creature.") return {destroy:true,creature:true};
+  const prefix = [raw.name,"This spell"].find(name=>text.startsWith(name+" deals "));
+  if (!prefix) return;
+  const match = /^ deals ([1-9]\d?) damage to (any target|target creature|target player|target opponent)\.$/.exec(text.slice(prefix.length));
+  if (!match) return;
+  return {damage:Number(match[1]),creature:["any target","target creature"].includes(match[2]),
+    player:match[2] !== "target creature"};
+}
+
 // Only public gameplay metadata crosses the provider boundary.
 export function normalizeCard(raw) {
   if (!raw || typeof raw.name !== "string" || typeof raw.type_line !== "string") {
@@ -5,9 +16,13 @@ export function normalizeCard(raw) {
   }
   const keywords = Array.isArray(raw.keywords) ? raw.keywords : [];
   const text = String(raw.oracle_text ?? "").trim();
+  const effect = targetedEffect(raw,text);
+  const protectedTarget = keywords.some(k=>["Hexproof","Shroud","Protection","Ward","Indestructible"].includes(k));
   const counterCreature = !raw.card_faces && raw.type_line === "Instant" &&
     /^Counter target (?:creature )?spell\.$/.test(text);
   return {
+    ...(effect && {effect}),
+    ...(protectedTarget && {protectedTarget:true}),
     ...(counterCreature && {counterCreature:true}),
     ...(/^This spell can't be countered\./m.test(text) && {uncounterable:true}),
     name: String(raw.printed_name || raw.name),

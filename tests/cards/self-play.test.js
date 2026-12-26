@@ -100,3 +100,15 @@ test("self-play · repeated counter windows conserve every card",()=>{
   }
   assert.ok(reactions > 0);
 });
+
+test("self-play · targeted spells conserve cards through combat and spell resolution",()=>{
+  const burn = {count:4,card:{name:"Test Burn",type:"Instant",mana:"{G}",effect:{damage:3,player:true,creature:true}}};
+  const removal = {count:2,card:{name:"Test Removal",type:"Sorcery",mana:"{1}{G}",effect:{destroy:true,creature:true}}};
+  const bot = {size:30,entries:[entries[0],burn,removal,...entries.slice(2)]};
+  const played = new Set();
+  for (let seed=1;seed<=20;seed++) {
+    const final = simulate(seed,seed%2 ? "bot" : "player",bot);
+    for (const card of final.botDeck.graveyard) played.add(card.name);
+  }
+  assert.ok(played.has(burn.card.name) && played.has(removal.card.name));
+});

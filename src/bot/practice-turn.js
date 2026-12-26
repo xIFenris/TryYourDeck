@@ -1,3 +1,5 @@
+import { planTarget } from "./targeting.js";
+import { resolveTargeted } from "../game/targeted-spell.js";
 import { reserveMana } from "./reactions.js";
 import { startBotCombat, finishPractice } from "../game/practice-combat.js";
 import { drawForBot } from "../decks/session.js";
@@ -20,6 +22,9 @@ export function beginPracticeTurn(state, skipDraw = false) {
 
 function planNext(drawn, allowLand) {
   const deck = drawn.botDeck;
+  const targeted = drawn.guided && planTarget(deck.hand,deck.lands,drawn.creatures,
+    drawn.players.player.life,allowLand,deck.style);
+  if (targeted && targeted.priority > 1) return applyPlan(drawn,targeted);
   const plans = mainOptions(deck.hand, deck.lands, deck.style, allowLand);
   let options = plans;
   if (drawn.guided && deck.hand.some(card=>card.counterCreature)) {
@@ -28,6 +33,8 @@ function planNext(drawn, allowLand) {
     const needsBlocker = !deck.field.length && pressure >= drawn.players.bot.life;
     options = reserveMana(deck.hand,deck.lands,deck.style,plans,allowLand,needsBlocker);
   }
+  if (targeted && !options[0].spell && (deck.style === "aggro" ||
+    !deck.hand.some(card=>card.counterCreature))) return applyPlan(drawn,targeted);
   if (!allowLand && !options[0].spell) return finish(drawn);
   if (deck.advisor && options.length > 1) {
     return { ...drawn, phase:"BOT_THINKING", decision:options };
@@ -58,13 +65,18 @@ function applyPlan(drawn, {land,spell}) {
   if (!spell) return finish(next);
   for (const i of spell.cost) lands[i].tapped = true;
   botDeck.pending = deck.hand[spell.index];
-  log.unshift({turn:drawn.turn, message:"Bot schlägt eine Kreatur vor. Deine Reaktion?"});
+  if (spell.target) botDeck.target = spell.target;
+  log.unshift({turn:drawn.turn, message:spell.target ? "Bot wirkt einen gezielten Zauber." : "Bot schlägt eine Kreatur vor. Deine Reaktion?"});
   return { ...next, phase:"BOT_RESPONSE" };
 }
 
 export function resolvePracticeTurn(state, countered = false) {
   const deck = state.botDeck;
   if (state.phase !== "BOT_RESPONSE" || !deck?.pending) return state;
+  if (deck.target) {
+    const next = resolveTargeted(state,countered);
+    return next.phase === "BOT_FINISHED" ? next : planNext(next,false);
+  }
   const zone = countered ? "graveyard" : "field";
   const moved = countered ? deck.pending : {...deck.pending, entered:state.turn};
   const botDeck = { ...deck, [zone]: [...deck[zone], moved], pending:null };
