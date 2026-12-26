@@ -1,0 +1,119 @@
+import { connectCamera } from "../camera/table-camera.js";
+import { createInteractionDispatcher } from "../interaction/interaction-dispatcher.js";
+import { createGestureCandidate } from "../interaction/gesture-recognizer.js";
+import { mapPlaceholderCardMotion } from "../recognition/card-motion.js";
+import { applyTableAction } from "../game/table-actions.js";
+
+const shortcuts = {
+  d: ["DECK_TO_HAND", "Ziehen"],
+  p: ["HAND_TO_BATTLEFIELD", "Ausspielen"],
+  t: ["ROTATE_ON_BATTLEFIELD", "Tappen"],
+  u: ["ROTATE_BACK_ON_BATTLEFIELD", "Enttappen"],
+  b: ["DOUBLE_TAP_TABLE", "2× klopfen · Kampf"],
+  a: ["CARD_PULL_FORWARD", "Vorziehen · Angriff"],
+  k: ["SINGLE_TAP_CONFIRM", "1× klopfen · Bestätigen"],
+  w: ["HAND_SWEEP_OUT", "Wischen · Zugende"]
+};
+const simulate = name => createGestureCandidate(name) ?? mapPlaceholderCardMotion(name);
+const labels = new Map(Object.values(shortcuts).map(([name, label]) => [simulate(name).intent, label]));
+
+export function mountLab(getState, setState) {
+  const panel = document.createElement("aside");
+  panel.id = "lab";
+  panel.innerHTML = `
+    <h2>Tischkamera <small>TEST</small></h2>
+    <select id="device" aria-label="Kamera"><option value="">Standardkamera</option></select>
+    <div><button id="start">Start</button><button id="stop" disabled>Stopp</button>
+    <button id="calibrate" disabled>Leere Matte einlernen</button></div>
+    <canvas hidden width="320" id="preview"></canvas>
+    <p id="signal">Kamera aus</p>
+    <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
+    <p>Handy als PC-Webcam verbinden. Von oben filmen, leere Matte einlernen und eine Karte je Position kurz ruhig halten.</p>
+    <label>Testkreatur <select id="target"></select></label>
+    <section><strong role="status" id="proposal"></strong>
+    <div><button id="accept">Enter · Ja</button><button id="reject">Esc · Nein</button>
+    <button id="undo">Z · Zurück</button></div></section>
+    <h3>Simulation ohne Kamera</h3>
+    <div class="keys">${Object.entries(shortcuts).map(([key, [,label]]) =>
+      `<button data-key="${key}"><b>${key.toUpperCase()}</b> ${label}</button>`).join("")}</div>
+    <p>Klopfen und Wischen sind Platzhalter. Jede Aktion braucht deine Bestätigung.</p>`;
+  document.body.append(panel);
+  const el = id => panel.querySelector("#" + id);
+  const queue = createInteractionDispatcher();
+  let undo, committed;
+
+  function clear(message = "Bereit für eine Bewegung") {
+    queue.clear();
+    el("proposal").textContent = message;
+    el("accept").disabled = el("reject").disabled = true;
+    el("target").disabled = false;
+    el("undo").disabled = !undo || committed !== getState();
+    const selected = el("target").value;
+    el("target").replaceChildren(...getState().creatures.map(({ id }) => new Option("Nr. " + id, id)));
+    if (getState().creatures.some(c => c.id === Number(selected))) el("target").value = selected;
+    highlight();
+  }
+
+  function highlight() {
+    document.querySelectorAll(".my-card").forEach((card, i) =>
+      card.classList.toggle("tracked", !panel.hidden && i === el("target").selectedIndex));
+  }
+
+  function suggest(event) {
+    if (queue.current() || panel.hidden) return;
+    const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
+    const targetId = targeted ? Number(el("target").value) : null;
+    const candidate = { ...event, targetId };
+    const label = labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
+    if (applyTableAction(getState(), candidate) === getState()) return clear(label + " – gerade nicht möglich");
+    queue.receive(candidate);
+    el("proposal").textContent = (event.source === "camera" ? "Kamera · " : "Test · ") + label + "?";
+    el("accept").disabled = el("reject").disabled = false;
+    el("target").disabled = true;
+  }
+
+  function accept() {
+    if (!queue.current()) return;
+    undo = getState();
+    committed = applyTableAction(undo, queue.current());
+    setState(committed);
+    if (committed.creatures.length > undo.creatures.length) {
+      el("target").value = committed.creatures.at(-1).id;
+      highlight();
+    }
+  }
+
+  el("target").onchange = highlight;
+  el("accept").onclick = accept;
+  el("reject").onclick = () => clear("Verworfen");
+  el("undo").onclick = () => {
+    if (undo && committed === getState()) {
+      const previous = undo;
+      undo = null;
+      setState(previous);
+    }
+  };
+  panel.querySelectorAll("[data-key]").forEach(button => {
+    button.onclick = () => suggest(simulate(shortcuts[button.dataset.key][0]));
+  });
+  document.addEventListener("keydown", event => {
+    if (panel.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (key === "escape") return clear("Verworfen");
+    if (key === "enter" && queue.current()) {
+      if (event.target === el("reject") || event.target === el("undo")) return;
+      event.preventDefault();
+      return accept();
+    }
+    if (event.target.matches("input, select")) return;
+    if (key === "z") return el("undo").click();
+    if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));
+  });
+  const stop = connectCamera(panel, suggest);
+  new MutationObserver(() => {
+    if (panel.hidden) stop();
+    clear();
+  }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+  clear();
+  return clear;
+}

@@ -1,5 +1,5 @@
 import { changeLife, endTurn, resetGame } from "../game/actions.js";
-import { renderGame } from "./render.js";
+
 
 export function bindEvents(getState, setState) {
   document.querySelectorAll("[data-life]").forEach(button => button.addEventListener("click", () => {
@@ -11,5 +11,5 @@ export function bindEvents(getState, setState) {
     const state = getState();
     setState({ ...state, log: [{ turn: state.turn, message: "Bot action is not yet rule-engine driven." }, ...state.log] });
   });
-  document.querySelector("#camera-help").addEventListener("click", () => document.querySelector("#setup-note").classList.toggle("hidden"));
+  document.querySelector("#camera-help").addEventListener("click", () => document.querySelector("#lab").toggleAttribute("hidden"));
 }

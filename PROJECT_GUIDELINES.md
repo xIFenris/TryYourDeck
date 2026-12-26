@@ -142,3 +142,9 @@ Neue Gestenvorschläge müssen im `src/interaction/gesture-catalog.js` als `ASSI
 - Handfläche nach unten halten → offene Aktionsbestätigung abbrechen (Vorschlag, zu prüfen)
 
 Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese zunächst in eine Bestätigung; Kamera/Geste darf Spielzustand niemals direkt ändern. Auch bei hoher Konfidenz erfolgt erst dann automatische Ausführung, wenn Regeln, UI-Feedback und Nutzerfreigabe dafür implementiert sind.
+
+### Tischkamera und Testbetrieb
+- `src/camera/table-camera.js` verwaltet Geräte, Stream und Kalibrierung im Arbeitsspeicher. Beim Schließen alle Tracks stoppen. Keine Audioanforderung, Speicherung oder Übertragung.
+- `src/recognition/table-tracker.js` wertet synthetische oder lokale Bilddaten aus und liefert mögliche Bewegungen einer einzelnen Karte.
+- `src/ui/table-lab.js` zeigt Vorschläge und Simulationen. Nur bestätigte Aktionen gelangen über `src/game/table-actions.js` in den Spielzustand.
+- `tests/interaction/table.test.js` prüft Bewegungen, Gestenfreigabe und Demo-Regeln mit synthetischen Daten.

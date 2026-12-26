@@ -1,0 +1,25 @@
+body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 334px}
+#lab {background:#151a19;color:#dce7dc;border-left:1px solid #394239;padding:16px;font:14px/1.45 system-ui}
+#lab h2,#lab h3 {margin:8px 0 12px;font-weight:600}
+#lab small,#lab b,#signal {color:#81d2b3}
+#lab small {font-size:10px;letter-spacing:2px}
+#lab p {font-size:13px;color:#b1bfba;margin:8px 0}
+#lab div,#lab label {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#lab label {justify-content:space-between}
+#lab button,#lab select {font:12px system-ui;color:inherit;background:#262f2b;border:1px solid #46544b;border-radius:6px;padding:8px;cursor:pointer}
+#lab button:disabled {opacity:.45;cursor:default}
+#lab button:enabled:hover,#lab #accept:enabled {background:#28614d}
+#lab section {padding:10px;background:#0d1211;border-radius:8px;color:#ffda85}
+#lab .keys {display:grid;grid-template-columns:1fr 1fr}
+#lab .keys button {text-align:left;min-height:44px}
+#lab #device,#preview {width:100%}
+#preview {max-height:34vh;object-fit:contain;background:#080b0b}
+.my-card.tracked {outline:2px solid #81d2b3;outline-offset:3px}
+.my-card.tapped {transform:rotate(90deg) scale(.8)}
+.my-card.attacker {transform:translateY(-18px);box-shadow:0 0 20px #ffae46}
+.my-creatures {counter-reset:slot}
+.my-card::after {counter-increment:slot;content:counter(slot);position:absolute;top:3px;left:3px;background:#131918;color:white;border-radius:50%;padding:2px 6px;font:12px system-ui}
+@media(max-width:1050px) {
+  body:has(#lab:not([hidden])) {display:block}
+  #lab {max-width:480px;margin:auto}
+}

@@ -22,3 +22,13 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local camera recordings and private certificates
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.pem
+*.key
+*.p12

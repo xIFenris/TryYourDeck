@@ -10,7 +10,7 @@ export function changeLife(state, playerId, delta) {
 }
 export function endTurn(state) {
   const turn = state.turn + 1;
-  return { ...state, turn, phase: "MAIN_PHASE", log: [{ turn, message: "You end your turn." }, ...state.log] };
+  return { ...state, turn, attackers: [], phase: "MAIN_PHASE", log: [{ turn, message: "You end your turn." }, ...state.log] };
 }
 export function resetGame() {
   return createInitialGameState();

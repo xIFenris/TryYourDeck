@@ -14,21 +14,25 @@ Die verbindliche Struktur- und Datenschutzrichtlinie steht in [PROJECT_GUIDELINE
 ## Aktueller Stand
 - Tisch-/Duel-UI-Prototyp mit gegnerischer und eigener Hälfte
 - Lebenspunkte, Zugfortschritt und Aktionslog als einfache Demo
-- Kamera-Stream, Kartenerkennung, Bot-Engine und vollständige Magic-Regeln sind noch nicht implementiert
+- Lokale Tischkamera mit experimenteller Bewegungserkennung für eine Testkarte. Kartennamen, Bot-Engine und vollständige Magic-Regeln fehlen noch.
 
 ## Datenschutz
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
 
-## Kamera-/Gestensteuerung (geplant)
-Ziel ist eine weitgehend mausfreie Bedienung. Die erste Gestenliste und die Sicherheitsregeln stehen in `PROJECT_GUIDELINES.md`. Aktuell existieren nur Platzhalter-Mappings, keine echte Kamera-/KI-Erkennung.
+## Tischkamera testen
+1. Handy als Webcam des PCs verbinden. Die App hat noch keine eigene WLAN-Übertragung vom Handy-Browser. PC-Seite über den lokalen localhost-Link von Vite öffnen.
+2. Unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
+3. Kamera senkrecht fixieren. Bei gleichmäßigem Licht die leere, einfarbige Matte einlernen. Bei Kamerabewegung oder Lichtwechsel erneut einlernen.
+4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
+5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
+6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
 
-- Doppelklopfen → Battle Phase
-- Hand nach außen strecken / Wischbewegung → Zug beenden (Bestätigung vorgesehen)
-- Kreatur nach vorne ziehen → Angreifer auswählen
-- Einmal klopfen → Angriff bestätigen, nur bei offener Angriffsauswahl
-- Karten aus Hand aufs Feld bewegen → Ausspielen
-- Karte drehen → Tappen/Enttappen
-- Deckkarte in Hand bewegen → Ziehen
+Das Verfahren vergleicht Bildausschnitte. Mehrere Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Es gibt keine automatische Kartenidentifikation. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+
+## Tastentest
+Bei geöffnetem Panel nach jedem Kürzel mit Enter bestätigen. D zieht, P spielt eine Demo-Kreatur, T tappt und U enttappt. B simuliert Doppelklopfen, A das Vorziehen, K einmaliges Klopfen bei ausgewählten Angreifern und W das Wischen zum Zugende. Physisches Klopfen und Wischen sind noch nicht erkennbar. Ein bestätigter Angriff tappt die ausgewählten Demo-Kreaturen. Schaden und Blocken sind offen.
+
+Mit `node --test` die synthetischen Tests ausführen, mit `npm run build` den Produktionsbuild erstellen.
 
 Beispiel-Sample-Metadaten liegen als synthetische Vorlage in `tests/fixtures/gesture-samples.example.json`. Reale Aufnahmen bleiben lokal außerhalb Git; niemals private Kameraaufnahmen committen.
 
@@ -39,5 +43,3 @@ Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nic
 - Kleine Kreisbewegung → letzte reversible Aktion zurücknehmen
 - Zwei Finger hoch → Priorität passen
 - Handfläche nach unten → Bestätigung abbrechen
-
-Die aktuellen Dateien liefern nur Platzhalter-Events und eine sichere Pending-Confirmation-Schnittstelle. Es gibt noch keine echte Vision-/Gestenerkennung oder automatische Spielaktion.

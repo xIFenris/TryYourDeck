@@ -5,7 +5,7 @@ import { GESTURE_CATALOG } from "./gesture-catalog.js";
 
 export function createGestureCandidate(gestureName, details = {}) {
   const definition = GESTURE_CATALOG.find(item => item.name === gestureName);
-  if (!definition) return null;
+  if (definition?.status !== "APPROVED_FOR_PROTOTYPE") return null;
   return createInteractionEvent(definition.intent, {
     ...details,
     source: "gesture-placeholder",
