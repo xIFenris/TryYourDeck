@@ -109,3 +109,15 @@ PHONE_KEY="PATH_TO_PRIVATE_KEY_PEM"
 6. Zum Beenden Stopp drücken und den Server mit Strg+C schließen. Nach einem Verbindungsabbruch erneut koppeln. Nach Änderungen am Code den Server neu starten.
 
 Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder ohne Audio an den PC. Der Server hält nur das letzte Bild im Arbeitsspeicher. Eine neue Kopplung ersetzt die alte. Wenn der PC nicht mehr abfragt, verfällt die Sitzung nach sechs Sekunden, bei fehlenden Handybildern nach zehn Sekunden. Die Kamera kann bei Netzproblemen bis zum nächsten fehlgeschlagenen Sendeversuch aktiv bleiben.
+
+## Decks lokal testen
+
+Nach `npm run cards` oben **Decks** öffnen. Unter „Dein physisches Deck“ oder „Bot-Deck“ eine Liste einfügen oder als reine Textdatei laden. Texte bleiben in diesem Tab. Leere Listen lassen die jeweilige Seite im Demomodus.
+
+- Je Zeile Anzahl und vollständiger Kartenname. Auch `4x CARD_NAME` und `4 CARD_NAME (SET) 123` werden gelesen. Set und Nummer werden für die Zuordnung ignoriert.
+- Namen werden exakt mit dem lokalen Katalog abgeglichen. Fehler mit Zeilennummer korrigieren. Ab der Überschrift Sideboard werden Mengen separat gezählt und nicht mitgemischt.
+- Ein Testdeck braucht 7 bis 1.000 Hauptdeckkarten. Das ist eine technische Testgrenze. Es gibt keine Prüfung auf Formatlegalität.
+- **Neuen Decktest starten** setzt den Tisch zurück. Physisch selbst mischen und sieben ziehen. Die App zählt die Hand und zeigt beim Scannen, ob eine Karte auf der Liste steht. Die erste Kreatur mit P und Enter anlegen und dann zuordnen.
+- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. **Bot zieht** zieht eine weitere Karte. Restart mischt die aktiven Listen erneut. Automatische Spielzüge und Mulligans fehlen noch.
+
+Private Deckdateien außerhalb des Projekts aufbewahren. Nach dem Neuladen die Listen neu einlesen.

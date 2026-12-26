@@ -175,3 +175,7 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `server/catalog.js` liefert ausschließlich den erzeugten Index an den Spieltisch. Keine Freigabe des lokalen Verzeichnisses oder der Exportdateien. `vite.config.js` stellt dieselbe Route im Entwicklungsmodus bereit.
 - `src/services/catalog.js` trennt Namenssuche und Sprachvarianten von Kamera und UI. Datenanbieter getrennt von der Darstellung eigener Bilder halten.
 - In Git nur synthetische Katalogtests. Keine generierten Kataloge, OCR-Modelle, Decks oder Kameraaufnahmen einchecken.
+
+### Deckverwaltung
+- `src/decks/parse.js` löst Deckzeilen nur lokal auf. `session.js` trennt physische Handzähler von digitalen Bot-Karten. Der Bot darf keine Informationen zur physischen Hand erhalten.
+- `src/ui/deck-dialog.js` und `src/styles/decks.css` kapseln Eingabe und Prüfung. Keine Decklisten speichern, hochladen oder protokollieren. Tests in `tests/cards/deck.test.js` bleiben synthetisch.

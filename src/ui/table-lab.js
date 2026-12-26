@@ -68,7 +68,7 @@ export function mountLab(getState, setState) {
   }
 
   function suggest(event) {
-    if (queue.current() || panel.hidden) return;
+    if (queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
     const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
     if (event.source === "camera" && event.intent === "CONFIRM_ATTACK" && !getState().attackers.length) return;
     if (targeted && event.targetId != null) {

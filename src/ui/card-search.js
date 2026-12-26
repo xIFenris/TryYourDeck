@@ -30,7 +30,9 @@ export function mountCardSearch(panel, getState, suggest, lookup) {
   let catalog;
   function showMatch(match) {
     found = match;
+    const deck = getState().playerDeck;
     result.textContent = [match.name, match.type, match.mana, match.stats,
+      deck && (deck.includes(match.name) ? "Im Deck" : "Nicht in der Liste"),
       match.creature ? "" : "Zuordnung nur für einseitige Kreaturen"].filter(Boolean).join(" · ");
     refresh();
   }
@@ -101,6 +103,7 @@ export function mountCardSearch(panel, getState, suggest, lookup) {
     details.textContent = card?.identity
       ? [card.identity.name, card.identity.stats, ...attackNotes(card, state.turn)].filter(Boolean).join(" · ") : "";
     assign.hidden = !found?.creature || !card || target.disabled;
+    if (found?.creature && !card) result.textContent = found.name + " · Zuerst eine Kreatur mit P ausspielen und bestätigen.";
     assign.textContent = (el("draft").hidden ? "Nr. " : "Foto und Daten · Nr. ") + target.value + " zuordnen";
   }
 

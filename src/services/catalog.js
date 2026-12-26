@@ -31,7 +31,16 @@ export function indexCatalog({ cards, updated }) {
   };
 }
 
-export async function loadCatalog() {
+let cached;
+export function loadCatalog() {
+  cached ??= readCatalog().catch(error => {
+    cached = null;
+    throw error;
+  });
+  return cached;
+}
+
+async function readCatalog() {
   const response = await fetch("/catalog.json", { cache: "no-store" });
   if (!response.ok) throw Error("Katalog fehlt");
   return indexCatalog(await response.json());

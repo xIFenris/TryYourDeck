@@ -1,17 +1,24 @@
 import { mountLab } from "./ui/table-lab.js";
-import { createInitialGameState } from "./game/state.js";
+import { mountDeckDialog } from "./ui/deck-dialog.js";
+import { startDeckSession } from "./decks/session.js";
 import { renderGame } from "./ui/render.js";
 import { bindEvents } from "./ui/events.js";
 
 export function startApp() {
-  let state = createInitialGameState();
+  let decks = {};
+  let state = startDeckSession(decks);
+  const openDecks = mountDeckDialog(next => {
+    decks = next;
+    restart();
+  });
+  const restart = () => setState(startDeckSession(decks));
   const setState = nextState => {
     state = nextState;
     renderGame(state);
-    bindEvents(() => state, setState);
+    bindEvents(() => state, setState, openDecks, restart);
     refreshLab();
   };
   renderGame(state);
-  bindEvents(() => state, setState);
+  bindEvents(() => state, setState, openDecks, restart);
   const refreshLab = mountLab(() => state, setState);
 }
