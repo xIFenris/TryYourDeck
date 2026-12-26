@@ -131,3 +131,14 @@ src/
     ├── fixtures/                 # Synthetische Ereignisse / Platzhalter
     └── interaction/              # Tests für Gesten und Fehltrigger
 ```
+
+
+### Zusätzliche Gestenideen – erst nach Nutzerprüfung
+Neue Gestenvorschläge müssen im `src/interaction/gesture-catalog.js` als `ASSISTANT_SUGGESTION` und `REVIEW_REQUIRED` markiert sein. Sie gelten nicht als freigegeben und dürfen keine produktive Aktion auslösen, bevor der Nutzer sie geprüft hat.
+- Offene Hand über der Fläche halten → Erkennung pausieren (Vorschlag, zu prüfen)
+- Auf eine Karte zeigen und kurz halten → Karte auswählen/markieren (Vorschlag, zu prüfen)
+- Kleine Kreisbewegung mit der Hand → letzte reversible Aktion zurücknehmen (Vorschlag, zu prüfen)
+- Zwei Finger kurz hochhalten → Priorität passen (Vorschlag, zu prüfen; erst relevant bei Regelengine)
+- Handfläche nach unten halten → offene Aktionsbestätigung abbrechen (Vorschlag, zu prüfen)
+
+Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese zunächst in eine Bestätigung; Kamera/Geste darf Spielzustand niemals direkt ändern. Auch bei hoher Konfidenz erfolgt erst dann automatische Ausführung, wenn Regeln, UI-Feedback und Nutzerfreigabe dafür implementiert sind.
