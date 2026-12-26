@@ -6,22 +6,25 @@ function finish(state) {
   return state.botDeck.sparring ? startBotCombat(state) : finishPractice(state);
 }
 
-export function beginPracticeTurn(state) {
+export function beginPracticeTurn(state, skipDraw = false) {
   if (!state.botDeck?.practice || state.phase.startsWith("BOT_")) return state;
-  if (!state.botDeck.library.length) {
-    return { ...state, phase:"BOT_EMPTY", log:[{turn:state.turn, message:"Bot kann nicht ziehen. Decktest beendet."}, ...state.log] };
+  if (!skipDraw && !state.botDeck.library.length) {
+    return { ...state, phase:"BOT_EMPTY", log:[{turn:state.turn, message:state.guided ? "Bot kann nicht ziehen. Du gewinnst den Test." : "Bot kann nicht ziehen. Decktest beendet."}, ...state.log] };
   }
-  const drawn = drawForBot(state);
+  const drawn = skipDraw ? state : drawForBot(state);
+  return planNext({...drawn,botDeck:{...drawn.botDeck,
+    lands:drawn.botDeck.lands.map(item=>({...item,tapped:false})),
+    field:drawn.botDeck.field.map(item=>({...item,tapped:false}))}},true);
+}
+
+function planNext(drawn, allowLand) {
   const deck = drawn.botDeck;
-  const options = mainOptions(deck.hand, readyLands(deck), deck.style);
+  const options = mainOptions(deck.hand, deck.lands, deck.style, allowLand);
+  if (!allowLand && !options[0].spell) return finish(drawn);
   if (deck.advisor && options.length > 1) {
     return { ...drawn, phase:"BOT_THINKING", decision:options };
   }
   return applyPlan(drawn,options[0]);
-}
-
-function readyLands(deck) {
-  return deck.lands.map(item => ({...item,tapped:false}));
 }
 
 export function completeDecision(state, id) {
@@ -34,7 +37,7 @@ export function completeDecision(state, id) {
 
 function applyPlan(drawn, {land,spell}) {
   const deck = drawn.botDeck;
-  const lands = readyLands(deck);
+  const lands = deck.lands.map(item=>({...item}));
   const log = [...drawn.log];
   if (land) {
     lands.push({ card:deck.hand[land.index], color:land.color, tapped:false });
@@ -42,7 +45,7 @@ function applyPlan(drawn, {land,spell}) {
   }
   const hand = deck.hand.filter((_,i) => i !== land?.index && i !== spell?.index);
   const bot = { ...drawn.players.bot, handCount:hand.length };
-  const botDeck = { ...deck, hand, lands, field:deck.field.map(card => ({...card,tapped:false})) };
+  const botDeck = { ...deck, hand, lands };
   const next = { ...drawn, attackers:[], botDeck, players:{...drawn.players,bot}, log };
   if (!spell) return finish(next);
   for (const i of spell.cost) lands[i].tapped = true;
@@ -59,5 +62,6 @@ export function resolvePracticeTurn(state, countered = false) {
   const botDeck = { ...deck, [zone]: [...deck[zone], moved], pending:null };
   const bot = { ...state.players.bot, graveyardCount:botDeck.graveyard.length };
   const message = countered ? "Als neutralisiert markiert." : "Bot-Kreatur im Spiel.";
-  return finish({ ...state, botDeck, players:{...state.players,bot}, log:[{turn:state.turn,message},...state.log] });
+  const next = { ...state, botDeck, players:{...state.players,bot}, log:[{turn:state.turn,message},...state.log] };
+  return state.guided ? planNext(next,false) : finish(next);
 }

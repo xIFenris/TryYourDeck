@@ -10,6 +10,8 @@ export function mountDeckDialog(onStart) {
       <header><h2>Decktest</h2><button type="button" id="cancel-decks">Schließen</button></header>
       <p>Listen bleiben in diesem Tab. Leere Seiten verwenden die Demo. Ein neuer Test setzt den Tisch zurück.</p>
       <div class="deck-lists"></div>
+      <p><label><input id="guided" type="checkbox"> Geführte Partie · beide Listen nötig · Kampf und mehrere Kreaturen pro Zug</label>
+      <select id="first" disabled aria-label="Startspieler"><option value="player">Du beginnst</option><option value="bot">Bot beginnt</option></select></p>
       <label><input id="practice" type="checkbox" checked> Bot-Training · nach deinem Zug ziehen, ein Standardland und bis zu eine Kreatur spielen</label>
       <p><label><input id="sparring" type="checkbox"> Kampftraining mit Bot · Ein Blocker pro Angreifer, nur feste Kampfwerte. Eile, Wachsamkeit und Verteidiger werden vereinfacht berücksichtigt.</label></p>
       <p id="deck-status" role="status">Lokaler Katalog wird geladen …</p>
@@ -23,6 +25,20 @@ export function mountDeckDialog(onStart) {
     form.querySelector("#sparring").disabled = !event.target.checked;
   };
   const settings = mountBotSettings(form);
+  const guided = form.querySelector("#guided");
+  const first = form.querySelector("#first");
+  const practice = form.querySelector("#practice");
+  const sparring = form.querySelector("#sparring");
+  let previous;
+  guided.onchange = () => {
+    if (guided.checked) previous = [practice.checked, sparring.checked];
+    [practice.checked, sparring.checked] = guided.checked ? [true,true] : previous;
+    practice.dispatchEvent(new Event("change"));
+    first.disabled = !guided.checked;
+    practice.disabled = guided.checked;
+    sparring.disabled = guided.checked || !practice.checked;
+    validate();
+  };
   const drafts = {};
   let catalog;
   function validate() {
@@ -52,7 +68,7 @@ export function mountDeckDialog(onStart) {
       field.info.textContent = deck.size + " Karten · " + deck.entries.length + " Namen · " +
         deck.sideboard + " im Sideboard (ausgelassen)";
     }
-    submit.disabled = !count || !valid;
+    submit.disabled = !count || !valid || (guided.checked && count !== 2);
   }
   for (const [side,title] of [["player","Dein physisches Deck"],["bot","Bot-Deck"]]) {
     const column = document.createElement("section");
@@ -89,7 +105,7 @@ export function mountDeckDialog(onStart) {
     validate();
     if (submit.disabled) return;
     dialog.close();
-    onStart({ ...settings(), player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
+    onStart({ ...settings(), guided:guided.checked, first:first.value, player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
   };
   form.querySelector("#cancel-decks").onclick = () => dialog.close();
   return async () => {

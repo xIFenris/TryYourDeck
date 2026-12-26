@@ -31,7 +31,7 @@ export function startPlayerCombat(state) {
 
 export function finishPractice(state) {
   const turn = state.turn + 1;
-  return { ...state, turn, phase:"MAIN_PHASE", attackers:[],
+  return { ...state, turn, phase:state.guided ? "READY" : "MAIN_PHASE", attackers:[],
     log:[{turn, message:"Du bist am Zug. Physische Karten prüfen und enttappen."}, ...state.log] };
 }
 
@@ -72,7 +72,7 @@ export function resolveCombat(state, choices) {
   const message = (defending === "player" ? "Du erhältst " : "Bot erhält ") + damage +
     " Schaden." + (lostPlayer.size ? " Ablegen · Nr. " + [...lostPlayer].join(", ") : "");
   const next = { ...state, combat:null, players, creatures, botDeck:{...deck,field,graveyard},
-    phase:"ATTACKING", log:[{turn:state.turn,message},...state.log] };
+    phase:state.guided ? "SECOND_MAIN" : "ATTACKING", log:[{turn:state.turn,message},...state.log] };
   if (players[defending].life <= 0) return { ...next, phase:"BOT_FINISHED",
     log:[{turn:state.turn,message:side === "bot" ? "Bot gewinnt den Test." : "Du gewinnst den Test."}, ...next.log] };
   return side === "bot" ? finishPractice(next) : next;

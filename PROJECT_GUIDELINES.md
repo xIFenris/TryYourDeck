@@ -197,3 +197,10 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/bot/advisor.js` erstellt eine reduzierte Ansicht und bricht veraltete Anfragen ab. Keine Bilder, Rohtexte, Decklisten oder verdeckten Stapel an das Modell senden.
 - `src/services/ollama.js` verwendet eine feste lokale Adresse ohne Weiterleitungen. Nur eine validierte Auswahl aus vorhandenen Optionen akzeptieren. Niemals Modelltext ausführen oder als HTML anzeigen.
 - `src/ui/bot-settings.js` kapselt die Einstellungen. `tests/cards/advisor.test.js` prüft die Erweiterung mit simulierten Antworten ohne laufenden Modellserver.
+
+### Geführte Partie
+
+- `src/decks/opening.js` kapselt Mischen und Mulligans. Der Bot bewertet nur die aktuelle Hand. Physische Handkarten und Deckreihenfolge bleiben beim Spieler.
+- `src/game/guided-turn.js` prüft Phasen und Kosten gemeinsam für Oberfläche und Gesten. Die Landgrenze und verbrauchtes Mana gelten über beide Hauptphasen. Neue Bot-Entscheidungen im selben Zug dürfen weder nachziehen noch enttappen.
+- `src/ui/guided-panel.js` und `src/styles/guided.css` zeigen die nächsten Schritte und die nummerierten Länder. Karten aus der Suche über die lokale Deckliste validieren.
+- `tests/cards/guided.test.js` prüft einzelne Übergänge. `tests/cards/self-play.test.js` simuliert ganze Partien ohne Kamera, private Listen oder Modellaufrufe.

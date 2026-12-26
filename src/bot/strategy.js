@@ -36,11 +36,11 @@ function score(card, cost, style) {
 }
 
 // Each choice already includes a payable cost and the land that makes it possible.
-export function mainOptions(hand, lands, style = "classic") {
+export function mainOptions(hand, lands, style = "classic", allowLand = true) {
   const colors = new Map();
   hand.forEach((card, index) => {
     const color = sourceColor(card);
-    if (color && !colors.has(color)) colors.set(color, { index, color });
+    if (allowLand && color && !colors.has(color)) colors.set(color, { index, color });
   });
   const landChoices = colors.size ? [...colors.values()] : [null];
   const options = [];

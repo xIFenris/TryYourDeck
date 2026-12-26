@@ -1,3 +1,4 @@
+import { playInfo } from "../game/guided-turn.js";
 import { loadCatalog } from "../services/catalog.js";
 import { mountPicture } from "./card-picture.js";
 import { attackNotes } from "../game/rules/attack-notes.js";
@@ -33,7 +34,7 @@ export function mountCardSearch(panel, getState, suggest, lookup) {
     const deck = getState().playerDeck;
     result.textContent = [match.name, match.type, match.mana, match.stats,
       deck && (deck.includes(match.name) ? "Im Deck" : "Nicht in der Liste"),
-      match.creature ? "" : "Zuordnung nur für einseitige Kreaturen"].filter(Boolean).join(" · ");
+      match.creature || getState().guided ? "" : "Zuordnung nur für einseitige Kreaturen"].filter(Boolean).join(" · ");
     refresh();
   }
 
@@ -102,12 +103,29 @@ export function mountCardSearch(panel, getState, suggest, lookup) {
     const details = panel.querySelector("#identity");
     details.textContent = card?.identity
       ? [card.identity.name, card.identity.stats, ...attackNotes(card, state.turn)].filter(Boolean).join(" · ") : "";
+    assign.disabled = false;
+    if (state.guided) {
+      assign.hidden = !found;
+      if (!found) return;
+      const index = state.playerDeck.indexOf(found.name);
+      const error = index < 0 ? "Nicht im Deck" : playInfo(state,index).error;
+      assign.disabled = !!error;
+      assign.textContent = error || "Ausspielen";
+      return;
+    }
     assign.hidden = !found?.creature || !card || target.disabled;
     if (found?.creature && !card) result.textContent = found.name + " · Zuerst eine Kreatur mit P ausspielen und bestätigen.";
     assign.textContent = (el("draft").hidden ? "Nr. " : "Foto und Daten · Nr. ") + target.value + " zuordnen";
   }
 
   assign.onclick = () => {
+    if (getState().guided && found) {
+      suggest({intent:"PLAY_CARD", deckIndex:getState().playerDeck.indexOf(found.name),
+        picture:el("draft").hidden ? undefined : el("draft").src,
+        source:"lookup", confidence:.5, requiresConfirmation:true});
+      box.open = false;
+      return;
+    }
     if (!found?.creature || target.disabled) return;
     suggest({ intent: "IDENTIFY_CARD", targetId: Number(target.value), identity: found,
       picture: el("draft").hidden ? undefined : el("draft").src,

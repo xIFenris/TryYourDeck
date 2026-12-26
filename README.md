@@ -39,7 +39,7 @@ Für das Training mit eigenen Listen richte als Nächstes den [Kartenkatalog](#l
 | Kamera | Ziehen, Ausspielen, Drehen und Vorziehen in markierten Bereichen testen |
 | Bot | Dem Bot eine verdeckte Starthand geben, auf Kreaturen reagieren und mit optionalem Kampftraining Angriffe und Blocks üben |
 
-Mulligans, ein vollständiger Stapel mit Prioritätswechseln und zahlreiche Kartenfähigkeiten fehlen noch. Der Katalog kennt deutlich mehr Karten, als der Trainingsbot spielen kann.
+Ein vollständiger Stapel mit Prioritätswechseln und zahlreiche Kartenfähigkeiten fehlen noch. Der Katalog kennt deutlich mehr Karten, als der Trainingsbot spielen kann.
 
 ## Lokalen Kartenkatalog einrichten
 
@@ -58,10 +58,24 @@ Nach `npm run cards` oben **Decks** öffnen. Unter „Dein physisches Deck“ od
 - Je Zeile Anzahl und vollständiger Kartenname. Auch `4x CARD_NAME` und `4 CARD_NAME (SET) 123` werden gelesen. Set und Nummer werden für die Zuordnung ignoriert.
 - Namen werden exakt mit dem lokalen Katalog abgeglichen. Fehler mit Zeilennummer korrigieren. Ab der Überschrift Sideboard werden Mengen separat gezählt und nicht mitgemischt.
 - Ein Testdeck braucht 7 bis 1.000 Hauptdeckkarten. Diese Grenze gilt für den Prototyp. Es gibt keine Prüfung auf Formatlegalität.
-- **Neuen Decktest starten** setzt den Tisch zurück. Physisch selbst mischen und sieben ziehen. Die App zählt die Hand und zeigt beim Scannen, ob eine Karte auf der Liste steht. Die erste Kreatur mit P und Enter anlegen und dann zuordnen.
-- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. Wenn das Bot-Training deaktiviert ist, ziehst du über **Bot zieht** eine Karte für den Gegner. **Restart** mischt das digitale Deck neu und setzt die Zähler zurück. Mulligans fehlen noch.
+- **Neuen Decktest starten** setzt den Tisch zurück. Physisch selbst mischen und sieben ziehen. Die App zählt die Hand und zeigt beim Scannen, ob eine Karte auf der Liste steht. Im freien Test die erste Kreatur mit P und Enter anlegen und dann zuordnen.
+- Der Bot mischt seine Liste und erhält sieben verdeckte Karten. Wenn das Bot-Training deaktiviert ist, ziehst du über **Bot zieht** eine Karte für den Gegner. **Restart** mischt das digitale Deck neu und setzt die Zähler zurück. Mulligans gibt es in der geführten Partie.
 
 Private Deckdateien außerhalb des Projekts aufbewahren. Nach dem Neuladen die Listen neu einlesen.
+
+## Geführte Partie
+
+Unter **Decks** beide Listen eintragen, **Geführte Partie** aktivieren und auswählen, wer beginnt. Für einen ersten Versuch eignen sich Standardländer und Kreaturen mit festen Kampfwerten. Das Training läuft ohne Modell.
+
+1. Mische dein Deck und ziehe sieben. Mit **L** nimmst du einen Mulligan. Mische die Hand wieder ein und ziehe erneut sieben. Bei **N** behältst du die Hand und legst pro Mulligan eine Karte unter die Bibliothek. Der Bot versucht bei weniger als zwei oder mehr als vier Ländern bis zu zweimal eine neue Hand.
+2. Wer beginnt, lässt das erste Ziehen aus. **N** bestätigt jeweils den angezeigten Schritt. Enttappe und ziehe am Tisch selbst. Im Ziehschritt funktioniert auch **D** mit Enter.
+3. Wähle eine tatsächliche Handkarte aus der Liste und spiele sie über **Ausspielen** oder im Gestentest über **P** und Enter. Alternativ einen Treffer der Kartensuche mit **Ausspielen** und Enter bestätigen. Eine Bewegung allein identifiziert die Karte nicht. Die Liste zeigt verbleibende Exemplare im gesamten Deck einschließlich Hand. Die App kennt deine Handkarten nicht.
+4. Lege höchstens ein Land pro Zug. Die Nummern entsprechen der Reihenfolge am Tisch. Tappe die angezeigten Länder beim Bezahlen. Der Bot kann ebenfalls mehrere Kreaturen spielen. Pro Bot-Kreatur mit **R** verrechnen oder das Ergebnis einer eigenen Reaktion melden.
+5. Mit **N** in den Kampf wechseln. Im Gestentest Ziel wählen, je Angreifer **A** und Enter, danach **K** und Enter. **R** bestätigt die Kampfvorschau. Ohne Angreifer führt **N** direkt in die zweite Hauptphase. Von dort weiter zur Endphase und zum Bot. **W** und Enter überspringen die übrigen freiwilligen Schritte.
+
+Bei null Lebenspunkten oder einem Ziehversuch aus einer leeren Bibliothek endet die Partie. Mana aus Fähigkeiten, komplizierte Kosten, automatische Reaktionen und das Abwerfen auf die maximale Handgröße sind nicht umgesetzt. Die Option **Neutralisiert** ist eine manuelle Korrektur ohne Kostenprüfung.
+
+Mit `node --test tests/cards/self-play.test.js` laufen 40 reproduzierbare Testpartien mit synthetischen Decks, wechselndem Startspieler und den Strategien Aggro und Control. Der Test kontrolliert nach jedem Schritt die Kartenanzahl auf beiden Seiten.
 
 ## Bot-Training
 

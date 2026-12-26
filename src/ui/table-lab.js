@@ -1,3 +1,4 @@
+import { paymentHint, playInfo } from "../game/guided-turn.js";
 import { mountCardSearch } from "./card-search.js";
 import { createCardLookup } from "../services/scryfall.js";
 import { connectCamera } from "../camera/table-camera.js";
@@ -69,6 +70,12 @@ export function mountLab(getState, setState) {
 
   function suggest(event) {
     if (getState().phase.startsWith("BOT_") || queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
+    if (getState().guided && event.intent === "PLAY_CARD") {
+      const deckIndex = event.deckIndex ?? document.querySelector("#guided-card")?.selectedIndex;
+      const {error} = playInfo(getState(),deckIndex);
+      if (error) return clear(error);
+      event = {...event,deckIndex,identity:getState().guided.pool[deckIndex].card};
+    }
     const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
     if (event.source === "camera" && event.intent === "CONFIRM_ATTACK" && !getState().attackers.length) return;
     if (targeted && event.targetId != null) {
@@ -78,7 +85,7 @@ export function mountLab(getState, setState) {
     }
     const targetId = targeted ? Number(el("target").value) : null;
     const candidate = { ...event, targetId: event.targetId ?? targetId };
-    const label = event.picture && !event.identity ? "Foto → Nr. " + event.targetId : event.identity ? event.identity.name + " → Nr. " + event.targetId : labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
+    const label = event.identity && event.intent === "PLAY_CARD" ? event.identity.name + " · " + paymentHint(getState(),event.deckIndex) : event.picture && !event.identity ? "Foto → Nr. " + event.targetId : event.identity ? event.identity.name + " → Nr. " + event.targetId : labels.get(event.intent) + (targeted ? " · Nr. " + targetId : "");
     if (applyTableAction(getState(), candidate) === getState()) return clear(label + " – gerade nicht möglich");
     queue.receive(candidate);
     el("proposal").textContent = (event.source === "camera" ? "Kamera · " : (event.identity || event.picture) ? "Zuordnung · " : "Test · ") + label + "?";
@@ -115,6 +122,10 @@ export function mountLab(getState, setState) {
     const key = event.key.toLowerCase();
     if (key === "r" && !event.target.matches("input,textarea") && (!event.target.matches("select") || event.target.closest(".combat-panel"))) {
       return document.querySelector("#resolve")?.click();
+    }
+    if (!queue.current() && !event.target.matches("input, select, textarea") && getState().guided) {
+      if (key === "n") return document.querySelector("#step")?.click();
+      if (key === "l") return document.querySelector("#redraw")?.click();
     }
     if (panel.hidden) return;
     if (event.target.closest("#card-search") && key !== "escape" && el("card-search").open) return;

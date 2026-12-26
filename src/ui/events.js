@@ -1,3 +1,4 @@
+import { bindGuided } from "./guided-panel.js";
 import { bindBotResponse } from "./bot-field.js";
 import { drawForBot } from "../decks/session.js";
 import { changeLife, endTurn } from "../game/actions.js";
@@ -5,6 +6,7 @@ import { changeLife, endTurn } from "../game/actions.js";
 
 export function bindEvents(getState, setState, openDecks, restart) {
   bindBotResponse(getState, setState);
+  bindGuided(getState(), setState);
   document.querySelectorAll("[data-life]").forEach(button => button.addEventListener("click", () => {
     setState(changeLife(getState(), button.dataset.life, Number(button.dataset.delta)));
   }));

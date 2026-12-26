@@ -1,3 +1,4 @@
+import { prepareOpening, shuffle } from "./opening.js";
 import { createInitialGameState } from "../game/state.js";
 
 export function startDeckSession(decks, random = Math.random) {
@@ -11,10 +12,7 @@ export function startDeckSession(decks, random = Math.random) {
   }
   if (bot) {
     const cards = bot.entries.flatMap(({card,count}) => Array(count).fill(card));
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i+1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
+    shuffle(cards,random);
     state.botDeck = {
       style:["aggro","control","midrange"].includes(decks.style) ? decks.style : "classic",
       advisor:Boolean(decks.practice && decks.advisor),
@@ -23,6 +21,7 @@ export function startDeckSession(decks, random = Math.random) {
     state.players.bot.libraryCount = cards.length - 7;
   }
   if (bot || player) state.log = [{turn:1, message:"Decktest gestartet · Starthand 7"}];
+  if (decks.guided && player && bot) prepareOpening(state,decks,random);
   return state;
 }
 

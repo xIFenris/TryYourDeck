@@ -1,9 +1,16 @@
+import { nextStep, playPhysical } from "./guided-turn.js";
 import { publicUnits, startPlayerCombat } from "./practice-combat.js";
 import { endTurn } from "./actions.js";
 
 // Each slot represents one of the player's demo creatures. No card identity inferred.
-export function applyTableAction(state, { intent, targetId, identity, picture }) {
+export function applyTableAction(state, { intent, targetId, identity, picture, deckIndex }) {
   if (state.phase.startsWith("BOT_")) return state;
+  if (state.guided) {
+    if (state.phase === "OPENING") return state;
+    if (intent === "DRAW_CARD") return state.phase === "DRAW" ? nextStep(state) : state;
+    if (intent === "PLAY_CARD") return playPhysical(state,deckIndex,picture);
+    if (intent === "IDENTIFY_CARD") return state;
+  }
   const player = state.players.player;
   const card = state.creatures.find(item => item.id === targetId);
   const selected = state.attackers.includes(targetId);

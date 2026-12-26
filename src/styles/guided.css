@@ -1,0 +1,12 @@
+#guided-controls {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  max-width:1450px; margin:8px auto; padding:8px 14px;
+  background:#171e1d; color:#d5dcd5; font-size:13px;
+}
+#guided-controls strong { color:#e4c78c }
+#guided-controls select { max-width:min(320px,80vw); background:#101715; color:inherit; padding:6px }
+#guided-controls button:disabled { opacity:.45 }
+#step { margin-left:auto; background:#265949; color:white }
+.my-lands .resource { min-width:46px; white-space:nowrap; font-size:12px }
+#guided-controls ~ .arena .mana { white-space:nowrap; font-size:12px }
+.my-lands.practice-row { gap:5px; overflow-x:auto; justify-content:safe center }
