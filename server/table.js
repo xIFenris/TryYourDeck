@@ -1,3 +1,4 @@
+import { serveReferences } from "./references.js";
 import { serveVision } from "./vision.js";
 import { servePrecons } from "./precons.js";
 import { serveCatalog } from "./catalog.js";
@@ -43,6 +44,7 @@ function serve(origin, handler) {
 }
 
 const receiver = serve(desktop, async (req, send, token, res) => {
+  if (req.url === "/references") return serveReferences(req,res);
   if (req.url === "/vision") return serveVision(req,res);
   if (req.method === "GET" && req.url === "/precons.json") return servePrecons(res);
   if (req.method === "GET" && req.url === "/catalog.json") return serveCatalog(res);

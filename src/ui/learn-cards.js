@@ -36,7 +36,7 @@ export function mountLearning(panel,save) {
     const repeated=chosen.length!==unique.size;
     submit.disabled=!chosen.length || repeated;
     message.textContent=repeated ? "Wähle pro Kartenname nur eine Aufnahme." :
-      chosen.length+" von "+samples.length+" zugeordnet · nur in diesem Tab";
+      chosen.length+" von "+samples.length+" zugeordnet · anschließend optional auf PC speichern";
     return chosen;
   }
   dialog.querySelector("form").onsubmit=event=>{

@@ -1,3 +1,4 @@
+import { referenceDeck, referenceRequest } from "../services/reference-store.js";
 import { mountLearning } from "./learn-cards.js";
 import { normalizeName } from "../services/catalog.js";
 import { fingerprint, similarity, deckHit, stableVote } from "../recognition/visual-match.js";
@@ -29,6 +30,81 @@ export function mountScanner(panel,getState,suggest) {
   const refs=new Map();
   const forget=find("forget-cards");
   let tracks=[], names, cursor=0, busy=false, next=0, controller, version=0;
+  const save=find("save-references"), remove=find("delete-references"), note=find("storage-info");
+  let storage, writing, importing=false;
+  function storageButtons() {
+    save.disabled=!storage?.ready || !!writing || importing || !refs.size;
+    remove.disabled=!storage?.revision || !!writing || importing;
+  }
+  function changed() {
+    if (storage?.ready) note.textContent=refs.size ? refs.size+" im Tab · Änderungen noch nicht gespeichert." :
+      storage.revision ? "Im Tab geleert. Kopie auf PC bleibt erhalten." : "Keine Referenzen auf dem PC.";
+    storageButtons();
+  }
+  async function restore() {
+    const current=storage={};
+    const token=version;
+    storageButtons();
+    if (!names) { note.textContent="Zuerst ein Deck laden."; return; }
+    note.textContent="Suche lokale Deckbilder …";
+    try {
+      current.deck=await referenceDeck(names);
+      if (writing) await writing.catch(()=>{});
+      if (current!==storage) return;
+      const data=await referenceRequest("load",current.deck);
+      if (current!==storage) return;
+      current.revision=data.revision;
+      current.ready=true;
+      const restored=new Map();
+      for (const [index,picture] of data.rows) {
+        if (token!==version) break;
+        const name=current.deck.ordered[index];
+        if (!name) throw Error();
+        const image=new Image();
+        image.src=picture;
+        await image.decode();
+        restored.set(name,{picture,variants:[0,.02,.04].map(inset=>signature(image,false,inset))});
+      }
+      if (current!==storage) return;
+      if (token!==version) return changed();
+      if (restored.size) {
+        for (const [name,ref] of restored) refs.set(name,ref);
+        enabled.checked=true;
+        forget.disabled=false;
+        clearTracks();
+        status.textContent="Bildvergleich aktiv · Karten ins Feld legen.";
+      }
+      note.textContent=restored.size ? restored.size+" Referenzen vom PC geladen." : "Noch keine Referenzen auf dem PC.";
+    } catch {
+      if (current===storage) note.textContent="Laden fehlgeschlagen. Einlernen im Tab bleibt möglich.";
+    } finally { storageButtons(); }
+  }
+  async function persist(action) {
+    if (!storage?.ready || writing || importing) return;
+    const current=storage;
+    const token=version;
+    if (action==="delete" && !confirm("Gespeicherte Referenzen dieses Decks auf dem PC und im Tab löschen? Bereits ausgespielte Karten behalten ihr Bild.")) return;
+    if (action==="save" && current.revision && !confirm("Die gespeicherten Referenzen dieses Decks durch die aktuelle Auswahl ersetzen?")) return;
+    note.textContent=action==="save" ? "Speichere …" : "Lösche …";
+    const count=refs.size;
+    writing=referenceRequest(action,current.deck,current.revision,refs);
+    storageButtons();
+    try {
+      const result=await writing;
+      if (storage!==current) return;
+      current.revision=result.revision;
+      if (token!==version) return changed();
+      if (action==="delete") {
+        forgetAll();
+        status.textContent="Referenzen gelöscht.";
+        note.textContent="Auf dem PC und im Tab gelöscht.";
+      } else note.textContent=count+" Referenzen auf dem PC gespeichert.";
+    } catch (error) {
+      if (storage===current) note.textContent=error.message;
+    } finally { writing=null; storageButtons(); }
+  }
+  save.onclick=()=>persist("save");
+  remove.onclick=()=>persist("delete");
   const learning=mountLearning(panel,chosen=>{
     const updated=new Map(refs);
     for (const {crop,input} of chosen) {
@@ -43,6 +119,8 @@ export function mountScanner(panel,getState,suggest) {
     enabled.checked=true;
     forget.disabled=false;
     clearTracks();
+    importing=false;
+    changed();
     status.textContent=refs.size+" Karten eingelernt · Bildvergleich aktiv";
   });
   function reset() {
@@ -57,18 +135,21 @@ export function mountScanner(panel,getState,suggest) {
   }
   function forgetAll() {
     version++;
+    importing=false;
     refs.clear();
     forget.disabled=true;
     reset();
+    changed();
   }
   forget.onclick=()=>{
     forgetAll();
-    status.textContent="Referenzen gelöscht. Bereits ausgespielte Karten bleiben am Tisch.";
+    status.textContent="Im Tab geleert. Bereits ausgespielte Karten bleiben am Tisch.";
   };
   function refresh() {
     if (names===getState().playerDeck) return;
     names=getState().playerDeck;
     forgetAll();
+    restore();
     status.textContent=names ? "I · Karten einlernen, eigene Fotos wählen oder lokales Modell einschalten." : "Zuerst ein eigenes Deck laden.";
   }
   model.onchange=()=>{ if (model.checked) enabled.checked=true; enabled.onchange(); };
@@ -84,6 +165,8 @@ export function mountScanner(panel,getState,suggest) {
     if (!names) { status.textContent="Zuerst Deck laden."; return; }
     forgetAll();
     const token=version;
+    importing=true;
+    storageButtons();
     forget.disabled=false;
     const key=name=>normalizeName(name.replace(/[<>:"/\\|?*]/g," "));
     const lookup=new Map(names.map(name=>[key(name),name]));
@@ -101,6 +184,8 @@ export function mountScanner(panel,getState,suggest) {
       } catch { /* unreadable or oversized local file */ }
     }
     if (token!==version) return;
+    importing=false;
+    changed();
     forget.disabled=!refs.size;
     enabled.checked=!!refs.size || model.checked;
     status.textContent=refs.size+" eigene Referenzen geladen · Dateiname = englischer Kartenname";

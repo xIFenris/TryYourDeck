@@ -46,7 +46,16 @@ Das ist eine vereinfachte Übung. Für Sonderländer nimmt die Vorlage eine Mana
 3. Lege die Karten mit Abstand ins Feld. Die erste Stufe sucht Umrisse und zeigt die Anzahl an. Die zweite vergleicht entzerrte Ausschnitte des Kamerabilds mit deinen Referenzen. Bei einem wiederholten eindeutigen Treffer erscheint das eigene Foto. Klicke den Treffer an oder drücke die vorangestellte Ziffer **1–9**. **V** wählt den ersten erkannten Treffer. **Enter** bestätigt, **Esc** verwirft. Das Bild einer ausgespielten Kreatur lässt sich am Tisch vergrößern.
 4. Überprüfe den Vorschlag. Bei unklaren Treffern helfen gleichmäßiges Licht, mehr Abstand zwischen den Karten und eine möglichst senkrechte Kamera. Der Kontrastregler startet bei 32. Bei aktivem Bildvergleich wird die reine Bewegung ins Feld nicht zusätzlich als Ausspielen angeboten. **M** ordnet bereits ausgespielte Kreaturen den Spalten für Tappen und Angreifen zu.
 
-Mit **Referenzen löschen** leerst du den Bildvergleich. Bereits ausgespielte Karten behalten ihr Bild bis zum Zurücksetzen der Partie. Eigene Referenzen bleiben im Arbeitsspeicher des Tabs und werden beim Neustart einer Partie oder beim Neuladen verworfen. Speichere deine Originaldateien außerhalb des Projekts. Das Auswählen kopiert keine Bilder in Git.
+### Referenzbilder für spätere Partien speichern
+
+Klicke nach dem Einlernen oder Import unter **Tischkamera → Deckbilder erkennen** auf **Auf PC speichern**. Warte auf die angezeigte Bestätigung. Neue Zuordnungen bleiben zunächst im Tab. Erneutes Speichern ersetzt nach Rückfrage den bisherigen Satz dieses Decks.
+
+Lade beim nächsten Start dasselbe eigene Deck. Die App lädt die Bilder automatisch und aktiviert den Vergleich. Die Reihenfolge und die Anzahl identischer Karten dürfen sich ändern. Eine Änderung der enthaltenen Kartennamen einschließlich Commander ergibt einen anderen Speicherplatz. Dein Gegner spielt für die Zuordnung keine Rolle.
+
+- **Im Tab leeren** entfernt die aktuellen Referenzen aus dem Arbeitsspeicher. Beim erneuten Laden des Decks steht die gespeicherte Kopie wieder bereit.
+- **Vom PC löschen** entfernt nach Rückfrage die gespeicherten Referenzen dieses Decks und leert den Vergleich im aktuellen Tab. Bereits ausgespielte Karten behalten ihr Bild bis zum Zurücksetzen der Partie. Andere geöffnete Tabs können noch eigene Kopien im Arbeitsspeicher haben.
+- Die Dateien liegen unverschlüsselt im Benutzerordner unter `.tryyourdeck/references`, außerhalb des Projekts. Webcam und Handy-Modus verwenden denselben Speicher des PC-Benutzers. Jeder mit Zugriff auf diese Dateien kann die Bilder lesen. Eine Sicherung des Ordners sichert alle Deckbilder.
+- Gespeichert werden die ausgewählten JPEG-Ausschnitte und ihre Positionen in einer alphabetisch sortierten Namensliste. Der Dateiname wird aus den eindeutigen Kartennamen berechnet. Die Liste selbst, die ursprünglichen Dateinamen und das Kameravideo werden nicht gespeichert. Maximal 150 Referenzen und 64 MiB pro Anfrage. Bei einem Fehler bleiben die aktuellen Bilder im Tab.
 
 ### Optionaler Modellvergleich ohne eigene Referenzbilder
 
@@ -265,7 +274,7 @@ Die Vorschläge in `src/interaction/gesture-catalog.js` sind ausdrücklich **nic
 
 Keine persönlichen Daten, echten Zugangsdaten, privaten Aufnahmen oder Secrets ins Repository committen. Lokale Werte in ignorierte `.env` legen; Beispiele ausschließlich mit Platzhaltern in `.env.example`. Die Leitlinien sind verbindlich.
 
-Decklisten und eigene Kartenbilder bleiben in der laufenden Browsersitzung. Bei der WLAN-Kopplung gehen Kamerabilder im lokalen Netz an den PC. Für den Katalogdownload und die optionale Online-Namenssuche kontaktiert die App Scryfall. Die Texterkennung selbst läuft lokal.
+Eigene Decklisten bleiben in der Browsersitzung. Referenzbilder werden nur über **Auf PC speichern** dauerhaft auf dem PC abgelegt. Bei der WLAN-Kopplung gehen Kamerabilder im lokalen Netz an den PC. Für den Katalogdownload und die optionale Online-Namenssuche kontaktiert die App Scryfall. Die Texterkennung selbst läuft lokal.
 
 ## Entwicklung
 

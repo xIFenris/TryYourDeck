@@ -231,4 +231,10 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 ### Einlernen am Tisch
 
 - `src/ui/learn-cards.js` zeigt ausschließlich eingefrorene Kartenausschnitte. Pro Name ist eine Referenz je Partie vorgesehen. Leere Auswahl überspringen, mehrdeutige Zuordnungen ablehnen und die gesamte Auswahl erst nach Bestätigung übernehmen.
-- Während der Auswahl Bewegungen pausieren. Beim Abbrechen oder Stoppen temporäre Ausschnitte freigeben. Einlernen und Löschen bleiben lokal im Tab und benötigen keine Modellinstallation.
+- Während der Auswahl Bewegungen pausieren. Beim Abbrechen oder Stoppen temporäre Ausschnitte freigeben. Einlernen bleibt lokal im Tab und benötigt keine Modellinstallation. Dauerhafte Speicherung erfolgt nur durch die separate Speicheraktion.
+
+### Lokaler Referenzspeicher
+
+- `src/services/reference-store.js` bildet den Deckschlüssel aus sortierten eindeutigen Namen. Nur Schlüssel, Versionskennung, Positionsnummern und ausgewählte JPEG-Referenzen an den lokalen PC senden. Keine Listen, Dateipfade oder Videos.
+- `server/references.js` verarbeitet ausschließlich lokale Anfragen desselben Ursprungs am PC. Die Handyseite erhält keinen Speicherzugriff. Dateien außerhalb des Repositories im Benutzerordner unter `.tryyourdeck/references` belassen. Keine statische Freigabe und keine Protokollierung.
+- Änderungen nur nach explizitem Speichern. Vor Überschreiben und Löschen nachfragen. Veraltete Versionen abweisen. `tests/camera/references.test.js` nutzt ausschließlich temporäre Testverzeichnisse und synthetische Daten.

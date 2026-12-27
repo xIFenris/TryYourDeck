@@ -46,8 +46,14 @@ export function mountLab(getState, setState) {
     <details id="visual-settings">
       <summary>Deckbilder erkennen</summary>
       <button id="learn-cards" disabled>I · Feldkarten einlernen</button>
-      <p>1–12 Karten aus deinem Deck ins Feld legen. Die Aufnahmen bleiben in diesem Tab.</p>
-      <button id="forget-cards" disabled>Referenzen löschen</button>
+      <p>1–12 Karten aus deinem Deck ins Feld legen. Erst „Auf PC speichern“ sichert die Aufnahmen dauerhaft.</p>
+      <button id="forget-cards" disabled>Im Tab leeren</button>
+      <fieldset id="reference-storage">
+        <legend>Lokale Deckbilder</legend>
+        <button id="save-references" disabled>Auf PC speichern</button>
+        <button id="delete-references" disabled>Vom PC löschen</button>
+        <p id="storage-info" role="status">Zuerst ein Deck laden.</p>
+      </fieldset>
       <label><input id="visual-on" type="checkbox"> Bildvergleich aktiv</label>
       <label><input id="visual-model" type="checkbox"> CollectorVision lokal · optional</label>
       <label>Eigene Fotos · englischer Kartenname

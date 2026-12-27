@@ -54,3 +54,6 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 #learn-dialog canvas {width:112px;max-width:100%;height:auto;border-radius:5px}
 #learn-dialog select {width:100%;min-width:0}
 #learn-dialog button[type=submit] {background:#245d4b}
+#reference-storage {margin:10px 0;padding:8px;border:1px solid #46544b;border-radius:8px}
+#reference-storage legend {color:#81d2b3;font-size:12px}
+#lab #storage-info {margin-bottom:0}
