@@ -180,6 +180,14 @@ Das Training verwendet feste Werte. Eile, Verteidiger und Wachsamkeit werden ver
 
 Erstschlag wird vor dem normalen Schaden verrechnet. Doppelschlag wirkt in beiden Schadensschritten. Fällt der Blocker im ersten Schritt, trifft der zweite Schlag den Spieler nur mit Trampelschaden. Unzerstörbare Kreaturen überleben tödlichen Kampfschaden und Todesberührung. Todesberührung benötigt mindestens einen Schadenspunkt. Mit Trampelschaden geht überschüssiger Schaden an den verteidigenden Spieler. Lebensverknüpfung zählt den gesamten zugefügten Schaden, auch gegen Kreaturen. Die Vorschau zeigt die Änderungen vor der Bestätigung mit **R**.
 
+## IP Webcam von Thyoni Tech über OBS nutzen
+
+1. Handy und PC ins gleiche private WLAN bringen. In IP Webcam den lokalen Server starten. Cloud-Streaming und Portfreigaben sind dafür unnötig.
+2. Die angezeigte lokale Adresse mit angehängtem `/video` im PC-Browser testen. Beispiel mit Platzhaltern: `http://<HANDY-IP>:<PORT>/video`.
+3. In OBS Studio eine eigene leere Szene anlegen. Unter **Quellen → + → Medienquelle** die Option **Lokale Datei** deaktivieren und die Stream-Adresse als Eingabe verwenden. Das Kamerabild auf die Szene einpassen.
+4. **Virtuelle Kamera starten**. In TryYourDeck über `npm run dev` die Tischkamera starten und **OBS Virtual Camera** auswählen. Leere Matte einlernen. Bei schräger Kamera alle vier Kartenecken sichtbar halten. Die App korrigiert die Perspektive anhand dieser Ecken.
+5. Nach der Partie die virtuelle Kamera und den Handyserver stoppen. Die lokale Adresse privat halten. HTTP überträgt das Bild unverschlüsselt.
+
 ## Handy direkt über WLAN koppeln
 
 Dieser Modus benötigt Node.js 22 oder neuer und ein vom Handy als vertrauenswürdig akzeptiertes HTTPS-Zertifikat für die lokale IPv4-Adresse des PCs. Die App erzeugt oder installiert keine Zertifikate. Ohne passendes Zertifikat bleibt der Webcam-Modus über `npm run dev` verfügbar.
