@@ -1,4 +1,4 @@
-// Inputs contain public combat values only. One defender per attacker in this drill.
+// Inputs contain public combat values only.
 function lethal(unit, target, marked) {
   return Math.min(unit.deathtouch ? 1 : Infinity, Math.max(0,target.health-marked));
 }
@@ -11,31 +11,38 @@ export function outcome(attackers, blocks, defendingLife = Infinity) {
   let damage = 0, attackGain = 0, defenseGain = 0;
   // Mark damage locally so repeated previews never mutate the battlefield.
   const pairs = attackers.map(unit=>({
-    unit, blocker:blocks.get(unit.id), blocked:blocks.has(unit.id), taken:0, dealt:0
+    unit, blocked:blocks.has(unit.id), taken:0,
+    guards:[].concat(blocks.get(unit.id) ?? []).map(card=>({card,marked:0}))
   }));
   for (const first of [true,false]) {
     for (const pair of pairs) {
-      const {unit,blocker} = pair;
+      const {unit,guards} = pair;
       if (!unit) continue;
-      const hasTarget = blocker || !pair.blocked || unit.trample;
-      const attack = hasTarget && strikes(unit,first) ? unit.power : 0;
-      const defend = blocker && strikes(blocker,first) ? blocker.power : 0;
-      const required = blocker ? lethal(unit,blocker,pair.dealt) : 0;
-      const spill = !blocker ? attack : unit.trample ? Math.max(0,attack-required) : 0;
-      damage += spill;
-      if (unit.lifelink) attackGain += attack;
-      if (blocker?.lifelink) defenseGain += defend;
-      if (!blocker) continue;
-      if (!blocker.indestructible && attack > 0 && attack >= required) {
-        fallenDefenders.push(blocker);
-        pair.blocker = null;
-      }
-      if (!unit.indestructible && defend > 0 && defend >= lethal(blocker,unit,pair.taken)) {
+      const hasTarget = guards.length || !pair.blocked || unit.trample;
+      let remaining = hasTarget && strikes(unit,first) ? unit.power : 0;
+      if (unit.lifelink) attackGain += remaining;
+      let touched = false;
+      // All blockers still deal their simultaneous damage before casualties leave.
+      pair.guards = guards.filter((guard,i)=>{
+        const {card} = guard;
+        const required = lethal(unit,card,guard.marked);
+        const assigned = !unit.trample && i === guards.length-1 ? remaining : Math.min(remaining,required);
+        remaining -= assigned;
+        guard.marked += assigned;
+        if (strikes(card,first)) {
+          pair.taken += card.power;
+          if (card.lifelink) defenseGain += card.power;
+          if (card.deathtouch && card.power > 0) touched = true;
+        }
+        if (card.indestructible || !assigned || assigned < required) return true;
+        fallenDefenders.push(card);
+        return false;
+      });
+      damage += remaining;
+      if (!unit.indestructible && (touched || pair.taken >= unit.health)) {
         fallenAttackers.push(unit);
         pair.unit = null;
       }
-      pair.dealt += attack - spill;
-      pair.taken += defend;
     }
     // All simultaneous life changes count before checking for a loss.
     if (damage >= defendingLife + defenseGain) break;
@@ -58,22 +65,29 @@ export function planBlocks(attackers, defenders, life) {
   let incoming = attackers.reduce((n, unit) => n + potential(unit), 0);
   const threats = [...attackers].sort((a,b) => potential(b) - potential(a));
   for (const unit of threats) {
-    let best = -1, score = 0, saved = 0;
-    available.forEach((blocker, index) => {
-      if (!canBlock(unit,blocker)) return;
-      const hit = outcome([unit],new Map([[unit.id,blocker]]),life);
+    let best = [], score = 0, saved = 0;
+    const legal = available.filter(card=>canBlock(unit,card));
+    function consider(group) {
+      const hit = outcome([unit],new Map([[unit.id,group]]),life);
       const prevented = potential(unit) - hit.damage + hit.defenseGain;
       const benefit = prevented + (incoming >= life && prevented > 0 ? 10000 : 0)
         + (hit.fallenAttackers.length ? value(unit) : 0)
-        - (hit.fallenDefenders.length ? value(blocker) : 0);
-      if (benefit > score || (best >= 0 && benefit === score && value(blocker) < value(available[best]))) {
+        - loss(hit.fallenDefenders) - (group.length-1)*0.1;
+      if (benefit > score || (best.length && benefit === score && loss(group) < loss(best))) {
         score = benefit;
-        best = index;
+        best = group;
         saved = prevented;
       }
-    });
-    if (best >= 0) {
-      blocks.set(unit.id, available.splice(best, 1)[0]);
+    }
+    for (const card of legal) consider([card]);
+    // Bound the additional search even when evaluating many attack subsets.
+    const pool = legal.slice(0,6).sort((a,b)=>value(b)-value(a));
+    for (let i=0;i<pool.length;i++) {
+      for (let j=i+1;j<pool.length;j++) consider([pool[i],pool[j]]);
+    }
+    if (best.length) {
+      blocks.set(unit.id,best);
+      for (const card of best) available.splice(available.indexOf(card),1);
       incoming -= saved;
     }
   }

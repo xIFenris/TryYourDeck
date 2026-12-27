@@ -61,7 +61,7 @@ function simulate(seed, first, botDeck = deck) {
       case "BOT_BLOCKS": {
         const attackers = publicUnits(state,"bot").filter(u=>state.combat.ids.includes(u.id));
         const blocks = state.combat.side === "bot" ? planBlocks(attackers,publicUnits(state,"player"),player.life) : [];
-        state = resolveCombat(state,[...blocks].map(([id,u])=>[id,u.id]));
+        state = resolveCombat(state,[...blocks].flatMap(([id,group])=>group.map(u=>[id,u.id])));
         break;
       }
       case "BOT_REACTION": state = resolveResponse(state); break;

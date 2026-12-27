@@ -32,7 +32,7 @@ test("save a valuable blocker unless unblocked damage would end the test", () =>
   const attackers = [unit(0,3,6)];
   const defenders = [unit(1,5,1), unit(2,7,7,{tapped:true})];
   assert.equal(planBlocks(attackers,defenders,8).size,0);
-  assert.equal(planBlocks(attackers,defenders,3).get(0).id,1);
+  assert.equal(planBlocks(attackers,defenders,3).get(0)[0].id,1);
 });
 
 test("duplicate copies stay distinct, duplicate blocks and double confirmation fail", () => {
@@ -91,8 +91,8 @@ test("flying restricts bot blocks and reach does not grant evasion",()=>{
   const ground = unit(2,4,4);
   const reach = unit(3,4,4,{reach:true});
   assert.equal(planBlocks([flyer],[ground],1).size,0);
-  assert.equal(planBlocks([flyer],[ground,reach],1).get(1),reach);
-  assert.equal(planBlocks([reach],[ground],1).get(3),ground);
+  assert.equal(planBlocks([flyer],[ground,reach],1).get(1)[0],reach);
+  assert.equal(planBlocks([reach],[ground],1).get(3)[0],ground);
   assert.deepEqual(planAttack([flyer],[ground],20,3),[1]);
 });
 
@@ -191,4 +191,51 @@ test("a surviving indestructible blocker can take both hits without losing tramp
   const result = outcome([a],new Map([[1,b]]));
   assert.equal(result.damage,5);
   assert.equal(result.fallenDefenders.length,0);
+});
+
+test("three blockers deal simultaneous damage and cannot be reused",()=>{
+  const state = board();
+  state.botDeck.field = [card("5/6",{trample:true})];
+  state.creatures = [1,2,3].map(id=>({id,identity:card("2/2")}));
+  state.phase = "BOT_BLOCKS";
+  state.combat = {side:"bot",ids:[0],pairs:[]};
+  const choices = [[0,1],[0,2],[0,3]];
+  assert.equal(previewCombat(state,[[0,1],[0,1]]),null);
+  assert.equal(previewCombat(state,choices.slice(0,2)).damage,1);
+  const next = resolveCombat(state,choices);
+  assert.equal(next.players.player.life,20);
+  assert.equal(next.players.bot.graveyardCount,1);
+  assert.equal(next.players.player.graveyardCount,2);
+  assert.equal(next.creatures[0].id,3);
+});
+
+test("bot double block allows priority change but no invented or missing blocker",()=>{
+  const state = board();
+  state.botDeck.field = [card("2/2"),card("2/3")];
+  state.creatures = [{id:1,identity:card("3/4")}];
+  state.phase = "COMBAT";
+  state.attackers = [1];
+  const pending = applyTableAction(state,{intent:"CONFIRM_ATTACK"});
+  assert.equal(pending.combat.pairs.length,2);
+  for (const order of [[0],[1,1],[0,8]]) {
+    assert.equal(previewCombat(pending,[],new Map([[1,order]])),null);
+  }
+  for (const order of [[0,1],[1,0]]) {
+    const next = resolveCombat(pending,[],new Map([[1,order]]));
+    assert.equal(next.botDeck.graveyard[0],state.botDeck.field[order[0]]);
+    assert.equal(next.creatures.length,0);
+  }
+});
+
+test("double strike carries damage across surviving blockers, deathtouch and trample",()=>{
+  const a = unit(1,3,6,{doubleStrike:true,trample:true,lifelink:true});
+  const group = [unit(2,2,2),unit(3,3,3,{lifelink:true})];
+  const fight = ()=>outcome([a],new Map([[1,group]]));
+  assert.equal(fight().damage,1);
+  assert.equal(fight().defenseGain,3);
+  assert.equal(fight().attackGain,6);
+  assert.equal(fight().fallenDefenders.length,2);
+  a.deathtouch = true;
+  assert.equal(fight().damage,4);
+  assert.equal(fight().defenseGain,0);
 });

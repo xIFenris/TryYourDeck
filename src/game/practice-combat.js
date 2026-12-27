@@ -29,7 +29,7 @@ export function startPlayerCombat(state) {
   const attackers = publicUnits(state,"player").filter(unit => state.attackers.includes(unit.id));
   if (attackers.length !== state.attackers.length || attackers.some(unit => unit.tapped || unit.sick || unit.defender)) return state;
   const blocks = planBlocks(attackers, publicUnits(state,"bot"), state.players.bot.life);
-  const pairs = [...blocks].map(([a,b]) => [a,b.id]);
+  const pairs = [...blocks].flatMap(([a,group]) => group.map(b=>[a,b.id]));
   return { ...state, phase:"BOT_BLOCKS", combat:{side:"player", ids:state.attackers, pairs}, attackers:[] };
 }
 
@@ -39,7 +39,7 @@ export function finishPractice(state) {
     log:[{turn, message:"Du bist am Zug. Physische Karten prüfen und enttappen."}, ...state.log] };
 }
 
-export function previewCombat(state, choices) {
+export function previewCombat(state, choices, priority) {
   if (state.phase !== "BOT_BLOCKS" || !state.combat) return null;
   const { side, ids, pairs } = state.combat;
   const defending = side === "bot" ? "player" : "bot";
@@ -48,17 +48,29 @@ export function previewCombat(state, choices) {
   const blocks = new Map(), used = new Set();
   for (const [a,b] of side === "bot" ? (choices ?? []) : pairs) {
     const blocker = defenders.find(unit => unit.id === b);
-    if (!blocker || used.has(b) || blocks.has(a) || !ids.includes(a)) return null;
+    if (!blocker || used.has(b) || !ids.includes(a)) return null;
     used.add(b);
     const attacker = attackers.find(unit=>unit.id === a);
     if (!attacker || !canBlock(attacker,blocker)) return null;
-    blocks.set(a,blocker);
+    if (!blocks.has(a)) blocks.set(a,[]);
+    blocks.get(a).push(blocker);
+  }
+  if (side === "player" && priority) {
+    for (const [id,order] of priority) {
+      const group = blocks.get(id);
+      if (!group || group.length !== order.length || new Set(order).size !== group.length ||
+        !group.every(card=>order.includes(card.id))) return null;
+      group.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+    }
+  }
+  if (side === "bot") for (const group of blocks.values()) {
+    group.sort((a,b)=>Number(a.indestructible)-Number(b.indestructible) || b.power-a.power);
   }
   return { attackers, defenders, blocks, defending, ...outcome(attackers, blocks, state.players[defending].life) };
 }
 
-export function resolveCombat(state, choices) {
-  const result = previewCombat(state, choices);
+export function resolveCombat(state, choices, priority) {
+  const result = previewCombat(state, choices, priority);
   if (!result) return state;
   const { damage, defending, fallenAttackers, fallenDefenders } = result;
   const { side, ids } = state.combat;
