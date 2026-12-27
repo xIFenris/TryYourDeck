@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planAttack, planBlocks } from "../../src/bot/combat-strategy.js";
+import { outcome, planAttack, planBlocks } from "../../src/bot/combat-strategy.js";
 import { startDeckSession } from "../../src/decks/session.js";
 import { startBotCombat, previewCombat, resolveCombat } from "../../src/game/practice-combat.js";
 import { applyTableAction } from "../../src/game/table-actions.js";
@@ -109,4 +109,48 @@ test("preview and resolution reject ground blockers against flight",()=>{
   assert.equal(previewCombat(state,[[0,2]]).damage,0);
   assert.equal(previewCombat(state,[[0,3]]).damage,0);
   assert.equal(previewCombat(state,[]).damage,3);
+});
+
+test("first strike stops a lethal return hit, simultaneous first strikes trade",()=>{
+  const a = unit(1,1,1,{firstStrike:true,deathtouch:true});
+  const b = unit(2,7,7,{lifelink:true});
+  const fight = ()=>outcome([a],new Map([[1,b]]));
+  assert.deepEqual(fight().fallenDefenders,[b]);
+  assert.equal(fight().defenseGain,0);
+  assert.equal(fight().fallenAttackers.length,0);
+  b.firstStrike = true;
+  assert.equal(fight().defenseGain,7);
+  assert.deepEqual(fight().fallenAttackers,[a]);
+  a.power = 0;
+  assert.equal(fight().fallenDefenders.length,0);
+});
+
+test("trample uses lethal assignment and lifelink counts all damage once",()=>{
+  const a = unit(1,5,5,{trample:true,lifelink:true});
+  const b = unit(2,2,3);
+  const blocks = new Map([[1,b]]);
+  assert.equal(outcome([a],blocks).damage,2);
+  a.deathtouch = true;
+  assert.equal(outcome([a],blocks).damage,4);
+  assert.equal(outcome([a],blocks).attackGain,5);
+  b.firstStrike = b.deathtouch = true;
+  assert.equal(outcome([a],blocks).damage,0);
+  assert.equal(outcome([a],blocks).attackGain,0);
+});
+
+test("simultaneous lifelink saves the defender but cannot undo lethal first strike",()=>{
+  const state = board();
+  state.players.player.life = 2;
+  state.botDeck.field = [card("3/3",{lifelink:true}),card("1/1")];
+  state.creatures = [{id:1,identity:card("2/2",{lifelink:true})}];
+  state.phase = "BOT_BLOCKS";
+  state.combat = {side:"bot",ids:[0,1],pairs:[]};
+  const next = resolveCombat(state,[[1,1]]);
+  assert.equal(next.players.player.life,1);
+  assert.equal(next.players.bot.life,23);
+  state.botDeck.field[0].firstStrike = true;
+  const final = resolveCombat(state,[[1,1]]);
+  assert.equal(final.phase,"BOT_FINISHED");
+  assert.equal(final.players.player.life,-1);
+  assert.equal(final.botDeck.field.length,2);
 });

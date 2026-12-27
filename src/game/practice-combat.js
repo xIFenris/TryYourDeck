@@ -9,6 +9,8 @@ export function publicUnits(state, side) {
     const [power, health] = card.stats.split("/").map(Number);
     return [{
       id: bot ? index : item.id, name: card.name, power, health, tapped: Boolean(item.tapped),
+      firstStrike:!!card.firstStrike, trample:!!card.trample,
+      deathtouch:!!card.deathtouch, lifelink:!!card.lifelink,
       flying:!!card.flying, reach:!!card.reach,
       defender: card.defender, vigilance: card.vigilance, sick: item.entered === state.turn && !card.haste
     }];
@@ -51,7 +53,7 @@ export function previewCombat(state, choices) {
     if (!attacker || !canBlock(attacker,blocker)) return null;
     blocks.set(a,blocker);
   }
-  return { attackers, defenders, blocks, defending, ...outcome(attackers, blocks) };
+  return { attackers, defenders, blocks, defending, ...outcome(attackers, blocks, state.players[defending].life) };
 }
 
 export function resolveCombat(state, choices) {
@@ -71,9 +73,12 @@ export function resolveCombat(state, choices) {
     player: { ...state.players.player, graveyardCount:state.players.player.graveyardCount + lostPlayer.size },
     bot: { ...state.players.bot, graveyardCount:graveyard.length }
   };
-  players[defending].life -= damage;
+  players[defending].life += result.defenseGain - damage;
+  players[side].life += result.attackGain;
   const message = (defending === "player" ? "Du erhältst " : "Bot erhält ") + damage +
-    " Schaden." + (lostPlayer.size ? " Ablegen · Nr. " + [...lostPlayer].join(", ") : "");
+    " Schaden." + (result.attackGain || result.defenseGain ?
+      " Lebensverknüpfung · Angriff +" + result.attackGain + " · Verteidigung +" + result.defenseGain : "") +
+    (lostPlayer.size ? " Ablegen · Nr. " + [...lostPlayer].join(", ") : "");
   const next = { ...state, combat:null, players, creatures, botDeck:{...deck,field,graveyard},
     phase:state.guided ? "SECOND_MAIN" : "ATTACKING", log:[{turn:state.turn,message},...state.log] };
   if (players[defending].life <= 0) return { ...next, phase:"BOT_FINISHED",

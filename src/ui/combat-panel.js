@@ -3,7 +3,9 @@ import { previewCombat, resolveCombat } from "../game/practice-combat.js";
 
 function describe(unit) {
   return unit.name + " " + unit.power + "/" + unit.health +
-    (unit.flying ? " · Flugfähigkeit" : unit.reach ? " · Reichweite" : "");
+    (unit.flying ? " · Flugfähigkeit" : unit.reach ? " · Reichweite" : "") +
+    (unit.firstStrike ? " · Erstschlag" : "") + (unit.trample ? " · Trampelschaden" : "") +
+    (unit.deathtouch ? " · Todesberührung" : "") + (unit.lifelink ? " · Lebensverknüpfung" : "");
 }
 
 export function mountCombat(state, setState) {
@@ -41,7 +43,10 @@ export function mountCombat(state, setState) {
     if (preview) {
       const lost = [...preview.fallenAttackers,...preview.fallenDefenders].map(unit => unit.name);
       const life = state.players[preview.defending].life;
-      message = (botAttacks ? "Dein Leben" : "Bot-Leben") + " · " + life + " → " + (life-preview.damage);
+      const other = state.players[state.combat.side].life;
+      message = (botAttacks ? "Dein Leben" : "Bot-Leben") + " · " + life + " → " + (life+preview.defenseGain-preview.damage);
+      if (preview.attackGain) message += (botAttacks ? " · Bot-Leben " : " · Dein Leben ") +
+        other + " → " + (other+preview.attackGain);
       if (lost.length) message += " · Friedhof: " + lost.join(", ");
     }
     panel.querySelector("p").textContent = message;

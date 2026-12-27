@@ -132,7 +132,9 @@ Unter **Decks** eine Bot-Liste laden und **Bot-Training** sowie **Kampftraining*
 
 Die Strategie prüft bis acht einsatzbereite Kreaturen alle Angriffsgruppen. Bei größeren Feldern betrachtet sie die stärkste Kreatur, die stärkere Hälfte und die gesamte Gruppe. Sie schätzt mögliche Blocks, Verluste und Gegenangriffe. Für Blocks werden die stärksten Angreifer zuerst betrachtet. Die Schätzung kann bessere Züge übersehen.
 
-Grenzen des Trainings sind ein Blocker pro Angreifer, gleichzeitiger Schaden und feste Werte. Eile, Verteidiger und Wachsamkeit werden vereinfacht aus dem Katalog gelesen. Für Flugfähigkeit und Reichweite den Katalog mit `npm run cards` aktualisieren und neu laden. Fliegende Angreifer können nur von ungetappten Kreaturen mit Flugfähigkeit oder Reichweite geblockt werden. Der Prototyp behandelt die importierten Schlüsselwörter als dauerhaft. Trampelschaden, Erstschlag, Marken, variable Werte, Auslöser, Reaktionszauber und weitere Sonderregeln werden im Kampf nicht simuliert.
+Grenzen des Trainings sind ein Blocker pro Angreifer und feste Werte. Eile, Verteidiger und Wachsamkeit werden vereinfacht aus dem Katalog gelesen. Für die neuen Kampffähigkeiten den Katalog mit `npm run cards` aktualisieren und neu laden. Fliegende Angreifer können nur von ungetappten Kreaturen mit Flugfähigkeit oder Reichweite geblockt werden. Der Prototyp behandelt die importierten Schlüsselwörter als dauerhaft. Doppelschlag, Marken, variable Werte, Auslöser, Reaktionszauber und weitere Sonderregeln werden im Kampf nicht simuliert.
+
+Erstschlag wird vor dem normalen Schaden verrechnet. Todesberührung benötigt mindestens einen Schadenspunkt. Mit Trampelschaden geht überschüssiger Schaden an den verteidigenden Spieler. Lebensverknüpfung zählt den gesamten zugefügten Schaden, auch gegen Kreaturen. Die Vorschau zeigt die Änderungen vor der Bestätigung mit **R**.
 
 ## Handy direkt über WLAN koppeln
 
