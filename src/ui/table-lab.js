@@ -20,6 +20,9 @@ const shortcuts = {
 const simulate = name => createGestureCandidate(name) ?? mapPlaceholderCardMotion(name);
 const labels = new Map(Object.values(shortcuts).map(([name, label]) => [simulate(name).intent, label]));
 
+labels.set("ADD_COUNTER","+1/+1-Marke hinzufügen");
+labels.set("REMOVE_COUNTER","+1/+1-Marke entfernen");
+
 export function mountLab(getState, setState) {
   const panel = document.createElement("aside");
   panel.id = "lab";
@@ -37,7 +40,10 @@ export function mountLab(getState, setState) {
     <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
     <p>Leere Matte einlernen. Mehrere Karten nebeneinander ins Feld legen und M drücken. Nummern von links nach rechts prüfen. Für Einzelkarten neu kalibrieren.</p>
     <p id="identity"></p>
-    <label>Testkreatur <select id="target"></select></label>
+    <label>Eigene Kreatur <select id="target"></select></label>
+    <button id="remove-mark" aria-label="Marke entfernen">−</button>
+    <span id="marks"></span>
+    <button id="add-mark" aria-label="Marke hinzufügen">+</button>
     <section><strong role="status" id="proposal"></strong>
     <div><button id="accept">Enter · Ja</button><button id="reject">Esc · Nein</button>
     <button id="undo">Z · Zurück</button></div></section>
@@ -64,6 +70,11 @@ export function mountLab(getState, setState) {
 
   function highlight() {
     search.refresh();
+    const card = getState().creatures[el("target").selectedIndex];
+    const locked = !/^\d+\/[1-9]\d*$/.test(card?.identity?.stats) || getState().phase.startsWith("BOT_");
+    el("marks").textContent = "+1/+1-Marken · " + (card?.counters ?? 0);
+    el("add-mark").disabled = locked;
+    el("remove-mark").disabled = locked || !card?.counters;
     document.querySelectorAll(".my-card").forEach((card, i) =>
       card.classList.toggle("tracked", !panel.hidden && i === el("target").selectedIndex));
   }
@@ -76,7 +87,7 @@ export function mountLab(getState, setState) {
       if (error) return clear(error);
       event = {...event,deckIndex,identity:getState().guided.pool[deckIndex].card};
     }
-    const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD"].includes(event.intent);
+    const targeted = ["DECLARE_ATTACKER", "TAP_CARD", "UNTAP_CARD", "ADD_COUNTER", "REMOVE_COUNTER"].includes(event.intent);
     if (event.source === "camera" && event.intent === "CONFIRM_ATTACK" && !getState().attackers.length) return;
     if (targeted && event.targetId != null) {
       if (!getState().creatures.some(card => card.id === event.targetId)) return clear("Bitte Feld neu zuordnen.");
@@ -105,6 +116,8 @@ export function mountLab(getState, setState) {
   }
 
   el("target").onchange = highlight;
+  el("add-mark").onclick = () => suggest({intent:"ADD_COUNTER",requiresConfirmation:true});
+  el("remove-mark").onclick = () => suggest({intent:"REMOVE_COUNTER",requiresConfirmation:true});
   el("accept").onclick = accept;
   el("reject").onclick = () => clear("Verworfen");
   el("undo").onclick = () => {
@@ -135,7 +148,12 @@ export function mountLab(getState, setState) {
       event.preventDefault();
       return accept();
     }
-    if (event.target.matches("input, select")) return;
+    if (event.target.matches("input, textarea")) return;
+    if (key === "+" || key === "-") {
+      event.preventDefault();
+      return el(key === "+" ? "add-mark" : "remove-mark").click();
+    }
+    if (event.target.matches("select")) return;
     if (key === "m") return el("bind-cards").click();
     if (key === "z") return el("undo").click();
     if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));

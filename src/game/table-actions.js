@@ -19,6 +19,18 @@ export function applyTableAction(state, { intent, targetId, identity, picture, d
   });
   const counts = patch => ({ players: { ...state.players, player: { ...player, ...patch } } });
   switch (intent) {
+    case "ADD_COUNTER":
+    case "REMOVE_COUNTER": {
+      const printed = card?.printedStats ?? card?.identity?.stats;
+      if (!/^\d+\/[1-9]\d*$/.test(printed)) return state;
+      const counters = (card.counters ?? 0) + (intent === "ADD_COUNTER" ? 1 : -1);
+      if (counters < 0) return state;
+      // Only the battlefield copy changes. Catalog and other copies stay pristine.
+      const stats = printed.split("/").map(n=>Number(n)+counters).join("/");
+      const changed = {...card,printedStats:printed,counters,identity:{...card.identity,stats}};
+      return update({creatures:state.creatures.map(item=>item === card ? changed : item)},
+        "Nr. " + targetId + " · +1/+1-Marken " + counters + " · " + stats);
+    }
     case "SET_PICTURE":
       if (!card || typeof picture !== "string" || !picture.startsWith("data:image/jpeg;base64,")) return state;
       return update({
@@ -28,7 +40,7 @@ export function applyTableAction(state, { intent, targetId, identity, picture, d
       if (!card || selected || !identity?.creature) return state;
       if (picture !== undefined && (typeof picture !== "string" || !picture.startsWith("data:image/jpeg;base64,"))) return state;
       return update({
-        creatures: state.creatures.map(item => item === card ? { ...item, identity, picture: picture ?? item.picture } : item)
+        creatures: state.creatures.map(item => item === card ? { ...item, identity, counters:0, printedStats:identity.stats, picture: picture ?? item.picture } : item)
       }, "Karte " + targetId + " zugeordnet");
     case "DRAW_CARD":
       if (!player.libraryCount) return state;

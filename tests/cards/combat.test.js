@@ -239,3 +239,21 @@ test("double strike carries damage across surviving blockers, deathtouch and tra
   assert.equal(fight().damage,4);
   assert.equal(fight().defenseGain,0);
 });
+
+test("manual +1/+1 counters affect only the selected copy and persist through turns",()=>{
+  const state = board();
+  const identity = Object.freeze(card("2/2",{creature:true}));
+  state.creatures = [1,2].map(id=>({id,identity}));
+  state.botDeck = null;
+  const add = current=>applyTableAction(current,{intent:"ADD_COUNTER",targetId:1});
+  const remove = current=>applyTableAction(current,{intent:"REMOVE_COUNTER",targetId:1});
+  assert.equal(remove(state),state);
+  const next = endTurn(add(add(state)));
+  assert.deepEqual(next.creatures.map(c=>c.identity.stats),["4/4","2/2"]);
+  assert.equal(remove(remove(next)).creatures[0].identity.stats,"2/2");
+  const pending = {...next,botDeck:board().botDeck,phase:"BOT_BLOCKS",combat:{side:"player",ids:[1],pairs:[]}};
+  assert.equal(add(pending),pending);
+  assert.equal(previewCombat(pending).damage,4);
+  const reset = applyTableAction(next,{intent:"IDENTIFY_CARD",targetId:1,identity:card("1/3",{creature:true})});
+  assert.equal(add(reset).creatures[0].identity.stats,"2/4");
+});
