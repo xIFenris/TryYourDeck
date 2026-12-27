@@ -50,7 +50,7 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 #learn-dialog {width:min(740px,94vw);max-height:90vh;background:#101815;color:#e3ede8;border:1px solid #527d68;border-radius:14px;padding:20px}
 #learn-dialog::backdrop {background:#030908ce}
 #lab #learn-dialog .samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
-#lab #learn-dialog label {display:grid;justify-items:center;justify-content:stretch;min-width:0;padding:10px;background:#1a2622;border-radius:8px}
+#lab #learn-dialog article {display:grid;justify-items:center;justify-content:stretch;min-width:0;padding:10px;background:#1a2622;border-radius:8px}
 #learn-dialog canvas {width:112px;max-width:100%;height:auto;border-radius:5px}
 #learn-dialog select {width:100%;min-width:0}
 #learn-dialog button[type=submit] {background:#245d4b}
@@ -60,3 +60,41 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 #ip-settings {margin:10px 0}
 #ip-settings summary {color:#81d2b3;cursor:pointer}
 #ip-address {width:100%;box-sizing:border-box;padding:8px;color:inherit;background:#0d1211;border:1px solid #46544b;border-radius:6px}
+
+/* Table setup and reference review */
+#studio {width:96vw;max-width:1600px;max-height:95dvh;padding:18px;background:#101815;color:#e3ede8;border:1px solid #416354;border-radius:16px}
+#studio::backdrop {background:#040a08db}
+#studio header,#learn-dialog header,#learn-dialog footer {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#studio header {border-bottom:1px solid #35443e;padding-bottom:10px;margin-bottom:12px}
+#studio #workspace {display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:20px}
+#studio #workspace aside {max-height:calc(95dvh - 120px);overflow:auto;padding-right:10px;scrollbar-color:#466259 #101815}
+#studio #preview {height:calc(95dvh - 260px);max-height:none;object-fit:contain}
+#studio #workspace figure {min-width:0}
+#studio #workspace figure:has(canvas[hidden])::before {content:"Kamera starten oder Handy verbinden";display:grid;place-items:center;min-height:45vh;color:#9eb8ac;background:#0b100f}
+#lab #signal {color:#b6edda;background:#0c1412;padding:10px;border-radius:6px}
+#lab .step {display:block;color:#ffda85;margin:14px 0 7px;font-size:14px}
+#lab .step:first-child {margin-top:4px}
+#lab #zone-tools {border:1px solid #486656;margin:4px 0;border-radius:8px;min-width:0}
+#lab #zone {width:100%}
+#lab #expand-camera,#lab #learn-cards,#lab #calibrate {width:100%;margin:6px 0;font-weight:600}
+#lab :is(#expand-camera,#learn-cards,#save-references,#finish-zones,#calibrate,#learn-dialog button[type=submit]):enabled {background:#8ae5c0;color:#10271e;border-color:transparent;font-weight:650}
+#lab :is(#mat-state,#zone-info,#learn-result,#storage-info) {color:#90dfbc;overflow-wrap:anywhere}
+#lab #wide-label {justify-content:start}
+#lab #learn-dialog {width:min(1120px,96vw);padding:18px;overflow:hidden}
+#learn-dialog form {display:flex;flex-direction:column;max-height:calc(90dvh - 42px)}
+#lab #learn-dialog .samples {overflow:auto;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));padding:4px}
+#lab #learn-dialog article {border:2px solid transparent;margin:0;padding:12px}
+#lab #learn-dialog article[data-state=done] {border-color:#81d2b3}
+#lab #learn-dialog article[data-state=duplicate] {border-color:#ff887f}
+#learn-dialog canvas {width:clamp(120px,22vh,202px)}
+#lab #learn-dialog input,#lab #learn-dialog select {width:100%;min-width:0;padding:10px 6px;font:14px system-ui;background:#0b1310;border:1px solid #537365;border-radius:6px;color:#effbf4}
+#lab #learn-dialog footer {padding:12px 0 0;margin:0;border-top:1px solid #395246}
+#lab #learn-dialog [role=status] {color:#ffda85}
+@media(max-width:800px) {
+  #studio #workspace {display:block}
+  #studio #workspace aside {overflow:visible;max-height:none;padding:0}
+  #studio #preview {height:38dvh}
+  #studio {padding:10px}
+}
+
+#workspace figure {margin:0}

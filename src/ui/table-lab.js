@@ -29,9 +29,23 @@ export function mountLab(getState, setState) {
   panel.id = "lab";
   panel.innerHTML = `
     <h2>Tischkamera <small>TEST</small></h2>
+    <button id="expand-camera">Großansicht · Tisch einrichten</button>
+    <dialog id="studio" aria-label="Tisch einrichten">
+      <header><h2>Tisch einrichten</h2><button id="finish-camera">Zurück zum Spiel</button></header>
+    </dialog>
+    <article id="workspace">
+      <figure>
+        <canvas hidden width="320" id="preview"></canvas>
+        <p id="signal" role="status">Kamera aus</p>
+        <div><button id="rotate-table">Drehen ↻ · 0°</button>
+          <label><input id="mirror-table" type="checkbox"> Spiegeln</label></div>
+        <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="32"><output id="contrast-value">32</output></label>
+      </figure>
+      <aside>
+      <strong class="step">1 · Kamera verbinden</strong>
     <select id="device" aria-label="Kamera"><option value="">Standardkamera</option></select>
     <div><button id="start">Start</button><button id="stop" disabled>Stopp</button>
-    <button id="calibrate" disabled>Leere Matte einlernen</button></div>
+    </div>
     <button id="phone">Handy per WLAN koppeln</button>
     <details id="ip-settings">
       <summary>IP Webcam direkt verbinden</summary>
@@ -42,19 +56,28 @@ export function mountLab(getState, setState) {
       <button id="ip-connect" type="button">IP Webcam verbinden</button>
     </details>
     <img hidden id="qr" alt="Mit dem Handy scannen" style="width:100%;margin-top:8px">
+    <strong class="step">2 · Bereiche ausrichten</strong>
     <label>Optische Gesten · Test <input id="optical" type="checkbox"></label>
-    <div><button id="rotate-table">Drehen ↻ · 0°</button>
-    <label><input id="mirror-table" type="checkbox"> Spiegeln</label></div>
-    <canvas hidden width="320" id="preview"></canvas>
-    <div><label><input type="checkbox" id="edit-field"> Feld anpassen</label>
-    <button id="reset-field">Feld zurücksetzen</button></div>
-    <p>Deck rechts, Hand unten. Unter „Feld anpassen“ die vier Ecken der Kreaturenzone ziehen. Zum Spielen Haken entfernen.</p>
-    <p id="signal" role="status">Kamera aus</p>
-    <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="32"><output id="contrast-value">32</output></label>
+    <div><label><input type="checkbox" id="edit-field"> Bereiche anpassen</label></div>
+    <fieldset id="zone-tools" hidden>
+      <legend>Aktiver Bereich</legend>
+      <select id="zone" aria-label="Bereich"><option value="field">Spielfeld</option><option value="deck">Deck</option><option value="hand">Hand</option><option value="gesture">Gesten</option></select>
+      <p>Ecken einzeln ziehen oder die Fläche verschieben. Bei Überlappung gelten zuerst aktive Gesten, dann Deck, Hand und Feld.</p>
+      <button id="reset-field">Bereich zurücksetzen</button>
+      <button id="finish-zones">Fertig</button>
+    </fieldset>
+    <div><button id="save-zones">Layout merken</button><button id="forget-zones">Standardlayout</button></div>
+    <p id="zone-info" role="status"></p>
+    <strong class="step">3 · Matte einlernen</strong>
+    <button id="calibrate" disabled>Leere Matte einlernen</button>
+    <p id="mat-state">Räume die Matte vor der Aufnahme frei.</p>
+    <strong class="step">4 · Karten zuordnen</strong>
+    <label id="wide-label"><input id="wide-learning" type="checkbox"> Ganzes Bild zum Einlernen</label>
     <details id="visual-settings">
       <summary>Deckbilder erkennen</summary>
       <button id="learn-cards" disabled>I · Feldkarten einlernen</button>
-      <p>1–12 Karten aus deinem Deck ins Feld legen. Erst „Auf PC speichern“ sichert die Aufnahmen dauerhaft.</p>
+      <p id="learn-hint">Erst Matte einlernen, dann 1–12 Karten auflegen.</p>
+      <p id="learn-result" role="status"></p>
       <button id="forget-cards" disabled>Im Tab leeren</button>
       <fieldset id="reference-storage">
         <legend>Lokale Deckbilder</legend>
@@ -69,6 +92,8 @@ export function mountLab(getState, setState) {
       </label>
     </details>
     <p id="visual-info" role="status"></p><div id="visual-results"></div>
+      </aside>
+    </article>
     <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
     <p>Leere Matte einlernen. Mehrere Karten nebeneinander ins Feld legen und M drücken. Nummern von links nach rechts prüfen. Für Einzelkarten neu kalibrieren.</p>
     <p id="identity"></p>
@@ -85,12 +110,33 @@ export function mountLab(getState, setState) {
     <p>Im Gestenstreifen links kurz von unten ins Bild tippen und zurückziehen. Rechts von der Trennlinie bis zum Rand wischen. Enter bestätigt, Esc verwirft.</p>`;
   document.body.append(panel);
   const el = id => panel.querySelector("#" + id);
+  const studio=el("studio"), workspace=el("workspace");
+  el("expand-camera").onclick=()=>{
+    el("card-search").open=false;
+    studio.append(workspace);
+    el("visual-settings").open=true;
+    studio.showModal();
+    el("wide-learning").checked=true;
+    el("wide-learning").onchange();
+  };
+  el("finish-camera").onclick=()=>studio.close();
+  studio.onclose=()=>{
+    for (const id of ["edit-field","wide-learning"]) {
+      el(id).checked=false;
+      el(id).onchange();
+    }
+    studio.after(workspace);
+  };
+  studio.onkeydown=e=>{
+    if (e.key.toLowerCase()==="i" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.target.matches("input,select")) el("learn-cards").click();
+  };
   const queue = createInteractionDispatcher();
   let undo, committed;
 
   function clear(message = "Bereit für eine Bewegung") {
     queue.clear();
     scanner.refresh();
+    scanner.pictures();
     el("proposal").textContent = message;
     el("accept").disabled = el("reject").disabled = true;
     el("target").disabled = false;
@@ -113,7 +159,7 @@ export function mountLab(getState, setState) {
   }
 
   function suggest(event) {
-    if (getState().phase.startsWith("BOT_") || queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
+    if (getState().virtual || getState().phase.startsWith("BOT_") || queue.current() || panel.hidden || document.querySelector("#decks[open]")) return;
     if (getState().guided && event.intent === "PLAY_CARD") {
       const deckIndex = event.deckIndex ?? document.querySelector("#guided-card")?.selectedIndex;
       const {error} = playInfo(getState(),deckIndex);
@@ -173,7 +219,7 @@ export function mountLab(getState, setState) {
       if (key === "n") return document.querySelector("#step")?.click();
       if (key === "l") return document.querySelector("#redraw")?.click();
     }
-    if (panel.hidden) return;
+    if (panel.hidden || getState().virtual) return;
     if (event.target.closest("#card-search") && key !== "escape" && el("card-search").open) return;
     if (key === "escape") return clear("Verworfen");
     if (key === "enter" && queue.current()) {
@@ -198,7 +244,7 @@ export function mountLab(getState, setState) {
   const scanner = mountScanner(panel,getState,suggest);
   const stop = connectCamera(panel, suggest, search, clear, scanner);
   new MutationObserver(() => {
-    if (panel.hidden) stop();
+    if (panel.hidden) { studio.close(); stop(); }
     clear();
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
   clear();

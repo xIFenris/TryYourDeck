@@ -1,11 +1,7 @@
+import { deal, shuffle } from "./virtual.js";
 import { sourceColor } from "../bot/strategy.js";
 
-export function shuffle(cards, random) {
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i+1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-}
+export { shuffle } from "./virtual.js";
 
 export function prepareOpening(state, decks, random) {
   const deck = state.botDeck;
@@ -40,5 +36,10 @@ export function prepareOpening(state, decks, random) {
     pool:decks.player.entries.map(({card,count}) => ({card,count}))
   };
   if (decks.player.commander) state.guided.pool.push({card:decks.player.commander,count:1,commander:true});
+  if (decks.virtual) {
+    state.virtual=deal(state.guided.pool,random);
+    state.log=[{turn:1,message:"Virtuelle Starthand gezogen."}];
+    return;
+  }
   state.log = [{turn:1,message:"Deck mischen und sieben Karten ziehen."}];
 }

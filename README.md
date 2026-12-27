@@ -29,6 +29,15 @@ npm run dev
 
 Für das Training mit eigenen Listen richte als Nächstes den [Kartenkatalog](#lokalen-kartenkatalog-einrichten) ein. Für den Kameratest kannst du direkt eine [Webcam verwenden](#tischkamera-testen) oder dein [Handy über WLAN verbinden](#handy-direkt-über-wlan-koppeln).
 
+## Ohne Kamera spielen
+
+1. **Decks** öffnen und die Vorlage laden oder zwei eigene Listen einfügen. **Virtuell spielen** aktivieren und den Decktest starten. Die geführte Partie wird mit aktiviert.
+2. Deine sieben Karten stehen unten. Der Commander bleibt separat. Für einen Mulligan **L** drücken, danach pro Mulligan eine Karte zum Unterlegen anklicken. Mit **N** behalten.
+3. In der Hauptphase grün umrandete Karten anklicken. Beim Überfahren einer Karte siehst du die Kosten oder warum du sie nicht spielen kannst. **N** führt zur nächsten Phase und zieht im Ziehsegment eine Karte. Im Kampf die Angreifer oben auswählen und bestätigen.
+4. Vorhandene lokale Referenzbilder desselben Decks erscheinen auf der Hand. Ohne Bild stehen dort Name, Typ und verfügbare Werte. Für den virtuellen Modus brauchst du keine Referenzen.
+
+Es gelten die vereinfachten Trainingsregeln. Einzelne Zaubereffekte müssen weiterhin manuell abgewickelt werden. Ein Neustart mischt das Deck neu. Die virtuelle Hand und die Reihenfolge der Bibliothek bleiben im Arbeitsspeicher.
+
 ## Scions & Spellcraft gegen Counter Blitz
 
 Unter **Decks** die gleichnamige Vorlage anklicken, Startspieler wählen und den Decktest starten. Der PC lädt auf Knopfdruck zwei feste [MTGJSON-Decks](https://mtgjson.com/downloads/) aus der [Final-Fantasy-Reihe](https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists). Die App überträgt dabei keine eigene Liste. Für diese Vorlage brauchst du keinen vollständigen Kartenkatalog. Eigene Textlisten bleiben verfügbar.
@@ -36,6 +45,16 @@ Unter **Decks** die gleichnamige Vorlage anklicken, Startspieler wählen und den
 Die Vorlage startet im geführten Training mit 40 Leben, 99 Karten und je einem separaten Commander. Lege deinen Commander beiseite und ziehe sieben. In der Kartenauswahl steht der Commander unter **Kommando**. Du kannst ihn einmal ausspielen, ohne eine Handkarte abzuziehen. Der Bot versucht seinen Commander zu wirken, sobald er ihn bezahlen kann.
 
 Das ist eine vereinfachte Übung. Für Sonderländer nimmt die Vorlage eine Manaeinheit aus ihrer Farbidentität an, ersatzweise aus den Deckfarben. Einsatzbedingungen und getappter Eintritt entfallen. Eigene einfache Spontanzauber und Hexereien lassen sich in der Hauptphase bezahlen und ablegen. Ihre Wirkung führst du am Tisch aus. Commander-Schaden, erneutes Wirken aus der Kommandozone, komplexe Effekte und automatische Markenstrategien fehlen. Die Spielstärke der beiden Decks ist im Prototyp nicht ausbalanciert.
+
+## Tisch einrichten
+
+Öffne unter **Tischkamera** die **Großansicht**. Während der Einrichtung pausieren Kameraaktionen. Richte vor dem Einstellen der Zonen das Bild mit **Drehen** und **Spiegeln** aus.
+
+- **Bereiche anpassen** aktivieren. Spielfeld, Deck, Hand oder Gesten auswählen. Jede Ecke lässt sich einzeln ziehen. Ziehen innerhalb des Bereichs verschiebt die gesamte Fläche. Mit **Fertig** abschließen.
+- Vermeide Überlappungen. Am Kartenmittelpunkt haben aktive Gesten Vorrang, dann Deck, Hand und Feld. Die Gestenfläche wird nur für die optische Gestensteuerung ausgewertet.
+- **Layout merken** speichert angepasste Eckpunkte in diesem Browser. **Standardlayout** entfernt die gespeicherten Bereiche. Pro Kamerastart und nach dem Verschieben der Kamera die leere Matte erneut einlernen.
+- **Ganzes Bild zum Einlernen** nutzt auch die Bereiche außerhalb des Spielfelds. Räume ungewollte Karten weg. In der Großansicht ist diese Option vorgewählt. **Zurück zum Spiel** schaltet sie aus.
+- Nummerierte Rahmen prüfen und **I** drücken. Namen suchen, bei eindeutigem Treffer mit Enter zuordnen. Doppelte Namen werden rot markiert. Nach dem Übernehmen sind die Bilder im Tab verfügbar. Für weitere Sitzungen separat **Auf PC speichern** wählen.
 
 ## Deckbilder erkennen
 
@@ -222,9 +241,9 @@ Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder
 
 1. Handy über den WLAN-Modus koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
 2. Nur im Webcam-Modus unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
-3. Kamera stabil befestigen. Unter **Drehen ↻** das Bild in 90°-Schritten ausrichten, bis deine Hand unten liegt. Bei vertauschten Seiten **Spiegeln** aktivieren. Das Deck gehört rechts ins Bild. **Feld anpassen** aktivieren und die vier türkisen Ecken mit Maus oder Finger auf die Kreaturenzone ziehen. Zum Weiterspielen den Haken entfernen und **Leere Matte einlernen** drücken. Nach dem Drehen, Spiegeln oder Verschieben der Kamera erneut einlernen. Nach einer Änderung der Ecken mehrere Karten mit M neu zuordnen. **Feld zurücksetzen** stellt die ursprünglichen Ecken wieder her. Die Einstellungen gelten bis zum Neuladen.
+3. Kamera stabil befestigen und wie unter **Tisch einrichten** ausrichten. **Leere Matte einlernen** drücken. Nach dem Drehen, Spiegeln oder Verschieben der Kamera erneut einlernen. Nach einer Änderung der Ecken mehrere Karten mit M neu zuordnen.
 4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
-5. Rechts liegt das Deck, unter dem gelben Rahmen die Handzone und im Rahmen die Kreaturenzone. Links und oberhalb des Rahmens werden Karten ignoriert. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
+5. Rechts liegt das Deck, unter dem gelben Rahmen die Handzone und im Rahmen die Kreaturenzone. Das ist die Standardaufteilung. Außerhalb der eingerichteten Bereiche werden Karten im Spiel ignoriert. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
 6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
 
 Die vier Ecken korrigieren die Positionszuordnung. Bei flachem Blickwinkel können die Kartenformen zu stark verzerrt sein. Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.

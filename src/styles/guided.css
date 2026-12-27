@@ -10,3 +10,16 @@
 .my-lands .resource { min-width:46px; white-space:nowrap; font-size:12px }
 #guided-controls ~ .arena .mana { white-space:nowrap; font-size:12px }
 .my-lands.practice-row { gap:5px; overflow-x:auto; justify-content:safe center }
+.player:has(.virtual-hand) .my-hand-label {bottom:136px}
+.my-hand.virtual-hand {left:6%;right:6%;bottom:42px;height:92px;gap:6px;overflow-x:auto;justify-content:safe center;scrollbar-width:thin}
+.virtual-hand button {flex:0 0 clamp(104px,10vw,146px);min-width:0;display:grid;align-content:center;gap:4px;padding:5px;border:1px solid #6de6af;border-radius:8px;background:linear-gradient(145deg,#24463e,#101f20);color:#faf4db;cursor:pointer;font:12px/1.18 system-ui;overflow-wrap:anywhere}
+.virtual-hand button[aria-disabled=true] {border-color:#675c50;background:#262728;cursor:default}
+.virtual-hand button.commander {margin-left:9px;color:#ffda85;border-style:dashed}
+.virtual-hand button:is(:hover,:focus-visible) {background:#354a45}
+.virtual-hand button[aria-pressed=true] {background:#624529;border-color:#ffc47c}
+.virtual-hand button span {font-size:10px;color:#d0d5ca}
+.virtual-hand img:not([hidden]) {height:68px;width:49px;object-fit:contain;grid-row:1/3}
+.virtual-hand strong,.virtual-hand span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.arena:has(.virtual-hand) {min-height:665px}
+.player:has(.virtual-hand) .row-title {display:none}
+.virtual-hand button[aria-disabled=false] {box-shadow:inset 0 0 0 1px #6de6af}

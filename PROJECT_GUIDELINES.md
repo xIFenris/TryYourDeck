@@ -243,3 +243,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 
 - `src/camera/ip-camera.js` ruft jeweils nur ein Bild ab. Beim Stoppen auch laufende Anfragen abbrechen. Keine dauerhafte Speicherung von Adressen oder Kameradaten.
 - `server/ip-camera.js` nur am lokalen PC für gleichursprüngliche POST-Anfragen nutzen. Ausschließlich private IPv4-Literale, feste Route `/shot.jpg`, keine Weiterleitungen, Anmeldedaten oder Protokollierung. Größen- und Zeitgrenzen beibehalten. Tests mit synthetischen Antworten in `tests/camera/ip-camera.test.js`.
+
+### Tischlayout und virtuelle Hand
+
+- Nur über „Layout merken“ angepasste normierte Eckpunkte im Browser speichern. Keine Gerätekennungen, Bilder oder Adressen. Aktive Gestenflächen haben Vorrang vor den Kartenzonen. Die Großansicht pausiert Spielaktionen. Geometrie und synthetische Tests liegen in `src/recognition/zone-layout.js` und `tests/camera/layout.test.js`.
+- `src/decks/virtual.js` verwaltet Handplätze und Bibliotheksreihenfolge im Speicher. Die virtuelle Hand ist optional. Commander getrennt halten und Spielbarkeit in der Spiellogik prüfen. Keine privaten Handkarten oder Bibliotheksreihenfolgen an den Bot oder externe Dienste übermitteln. Tests in `tests/cards/virtual.test.js`.

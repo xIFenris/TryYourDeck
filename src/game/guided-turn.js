@@ -1,3 +1,4 @@
+import { deal, keep } from "../decks/virtual.js";
 import { offerResponse } from "./guided-response.js";
 import { payment, sourceColor } from "../bot/strategy.js";
 import { beginPracticeTurn } from "../bot/practice-turn.js";
@@ -15,11 +16,12 @@ export function openingChoice(state, redraw) {
   const {redraws,first} = state.guided;
   if (redraw) {
     if (redraws >= 7) return state;
-    return { ...state, guided:{...state.guided,redraws:redraws+1},
-      log:log(state,"Hand einmischen und erneut sieben ziehen.") };
+    return { ...state, ...(state.virtual && {virtual:deal(state.guided.pool)}), guided:{...state.guided,redraws:redraws+1},
+      log:log(state,state.virtual?"Neue Starthand gezogen.":"Hand einmischen und erneut sieben ziehen.") };
   }
   const player = state.players.player;
-  const next = { ...state, phase:"MAIN_PHASE", players:{ ...state.players, player:{
+  if (state.virtual && state.virtual.bottom.length!==redraws) return state;
+  const next = { ...state, ...(state.virtual && {virtual:keep(state.virtual)}), phase:"MAIN_PHASE", players:{ ...state.players, player:{
     ...player, handCount:7-redraws, libraryCount:player.libraryCount+redraws
   }}, log:log(state,"Starthand behalten.") };
   return first === "bot" ? beginPracticeTurn({...next,turn:0}, true) : next;
@@ -29,6 +31,7 @@ export function playInfo(state, index) {
   const entry = state.guided?.pool[index];
   if (!entry || !canPlay(state.phase)) return {error:"Nur in der Hauptphase"};
   if (!entry.commander && !state.players.player.handCount) return {error:"Hand leer"};
+  if (state.virtual && !entry.commander && !state.virtual.hand.includes(index)) return {error:"Nicht auf der Hand"};
   if (!entry.count) return {error:"Keine weitere Kopie im Deck"};
   const color = sourceColor(entry.card);
   if (color) return state.guided.landPlayed ? {error:"Land bereits gelegt"} : {color, cost:[]};
@@ -63,6 +66,11 @@ export function playPhysical(state,index,picture) {
   const next = { ...state, guided:{...state.guided, pool, lands, landPlayed:state.guided.landPlayed || !!color},
     players:{...state.players,player:{...player,handCount:player.handCount-(state.guided.pool[index].commander ? 0 : 1)}},
     log:log(state,color ? "Land gelegt." : "Kreatur gespielt. Mana bezahlt · " + cost.length) };
+  if (state.virtual && !state.guided.pool[index].commander) {
+    const hand=state.virtual.hand.slice();
+    hand.splice(hand.indexOf(index),1);
+    next.virtual={...state.virtual,hand};
+  }
   if (manual) {
     next.players.player.graveyardCount++;
     next.log=log(state,"Zauber bezahlt · Effekt am Tisch ausführen und Karte ablegen.");
@@ -83,7 +91,9 @@ export function nextStep(state) {
     case "DRAW": {
       const player = state.players.player;
       if (!player.libraryCount) return {...state,phase:"BOT_FINISHED",log:log(state,"Bibliothek leer. Bot gewinnt den Test.")};
-      return {...state, phase:"MAIN_PHASE", players:{...state.players,player:{
+      const v=state.virtual;
+      const draw=v?{virtual:{...v,hand:[...v.hand,v.library[0]],library:v.library.slice(1)}}:{};
+      return {...state,...draw,phase:"MAIN_PHASE", players:{...state.players,player:{
         ...player, handCount:player.handCount+1, libraryCount:player.libraryCount-1
       }},log:log(state,"Karte gezogen.")};
     }

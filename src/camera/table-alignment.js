@@ -1,11 +1,44 @@
-import { defaultField, moveCorner } from "../recognition/table-zones.js";
+import { initialLayout, contains, dragZone, interpolate, validZone } from "../recognition/zone-layout.js";
+import { gestureReader } from "../recognition/gesture-strip.js";
 
+const key="tryyourdeck.layout.v1";
+const colors={field:"#ffda85",deck:"#81bfff",hand:"#dba3ff",gesture:"#65ffce"};
+const names={field:"FELD",deck:"DECK",hand:"HAND",gesture:"GESTEN"};
 export function alignment(find,canvas,changed) {
-  let turns=0, mirrored=false, points=defaultField, drag=null;
-  const edit=find("edit-field");
-  const height=()=>find("optical").checked ? Math.round(canvas.height*.78) : canvas.height;
+  let turns=0, mirrored=false, custom={}, drag=null, reader;
+  const edit=find("edit-field"), zone=find("zone"), optical=find("optical"), note=find("zone-info");
+  const layout=()=>({...initialLayout(optical.checked),...custom});
+  const active=()=>({...layout(),...(!optical.checked?{gesture:null}:{})});
+  const wide=()=>find("wide-learning").checked && !edit.checked;
+  try {
+    const saved=JSON.parse(localStorage.getItem(key));
+    if (saved && Object.entries(saved).every(([name,p])=>Object.hasOwn(colors,name)&&validZone(p))) {
+      custom=saved;
+      note.textContent="✓ Bereiche aus diesem Browser geladen.";
+    }
+  } catch { note.textContent="Layout konnte nicht geladen werden."; }
+  find("save-zones").onclick=()=>{
+    try {
+      localStorage.setItem(key,JSON.stringify(custom));
+      note.textContent="✓ Angepasste Bereiche in diesem Browser gespeichert.";
+    } catch { note.textContent="Speichern im Browser nicht möglich."; }
+  };
+  find("forget-zones").onclick=()=>{
+    if (!confirm("Alle Bereiche zurücksetzen und das gemerkte Layout entfernen?")) return;
+    custom={};
+    note.textContent="Standardbereiche aktiv.";
+    try { localStorage.removeItem(key); } catch { note.textContent="Nur für diesen Tab zurückgesetzt."; }
+    refresh();
+  };
+  find("finish-zones").onclick=()=>{edit.checked=false;refresh();};
+  zone.onchange=()=>refresh();
+  const height=()=>canvas.height;
   function refresh(rotated=false) {
     drag=null;
+    reader=null;
+    find("zone-tools").hidden=!edit.checked;
+    find("wide-learning").disabled=edit.checked;
+    find("calibrate").disabled=edit.checked || canvas.hidden;
     canvas.classList.toggle("editing",edit.checked);
     changed(rotated);
   }
@@ -19,7 +52,11 @@ export function alignment(find,canvas,changed) {
     refresh(true);
   };
   edit.onchange=()=>refresh();
-  find("reset-field").onclick=()=>{ points=defaultField; refresh(); };
+  find("reset-field").onclick=()=>{
+    delete custom[zone.value];
+    note.textContent="Bereich zurückgesetzt · noch nicht gespeichert.";
+    refresh();
+  };
   function pointer(event) {
     const rect=canvas.getBoundingClientRect();
     const scale=Math.min(rect.width/canvas.width,rect.height/canvas.height);
@@ -29,16 +66,21 @@ export function alignment(find,canvas,changed) {
   canvas.onpointerdown=e=>{
     if (!edit.checked || find("card-search").open || !e.isPrimary) return;
     const [x,y]=pointer(e);
+    const points=layout()[zone.value];
     const distances=points.map(([u,v])=>Math.hypot(u*canvas.width-x,v*height()-y));
     const distance=Math.min(...distances);
-    if (distance>30) return;
-    drag=distances.indexOf(distance);
+    const index=distance<=Math.min(22,Math.max(9,24*canvas.width/canvas.getBoundingClientRect().width))?distances.indexOf(distance):-1;
+    if (index<0 && !contains(points,x/canvas.width,y/height())) return;
+    drag={index,x,y,points};
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
     if (drag===null || !canvas.hasPointerCapture(e.pointerId)) return;
     const [x,y]=pointer(e);
-    points=moveCorner(points,drag,x/canvas.width,y/height());
+    const next=dragZone(drag.points,drag.index,(x-drag.x)/canvas.width,(y-drag.y)/height());
+    if (next===drag.points) { note.textContent="Ecken dürfen sich nicht kreuzen."; return; }
+    custom[zone.value]=next;
+    note.textContent="Angepasst · mit „Layout merken“ dauerhaft speichern.";
   };
   canvas.onlostpointercapture=()=>{drag=null;};
   function size(source) {
@@ -62,32 +104,50 @@ export function alignment(find,canvas,changed) {
     draw(copy.getContext("2d"),source);
     return copy;
   }
-  function overlay(ctx) {
-    const w=canvas.width,h=height();
-    const [a,b,c,d]=points.map(([x,y])=>[x*w,y*h]);
+  function overlay(ctx,sample) {
+    const w=canvas.width,h=height(),labels=[];
+    const zones=wide()?{field:[[0,0],[1,0],[1,1],[0,1]]}:active();
+    if (edit.checked) zones[zone.value]=layout()[zone.value];
     ctx.save();
-    ctx.strokeStyle="#ffda85";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(...a);
-    for (const p of [b,c,d,a]) ctx.lineTo(...p);
-    ctx.fillStyle="#ffda8512";
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(b[0],0); ctx.lineTo(...b);
-    ctx.moveTo(...c); ctx.lineTo(c[0],h);
-    ctx.moveTo(0,d[1]); ctx.lineTo(...d);
-    ctx.stroke();
-    if (edit.checked) for (const p of [a,b,c,d]) {
-      ctx.beginPath(); ctx.arc(...p,9,0,Math.PI*2);
-      ctx.fillStyle="#65ffce"; ctx.fill(); ctx.stroke();
+    for (const [name,points] of Object.entries(zones)) {
+      if (!points) continue;
+      const selected=edit.checked && zone.value===name;
+      const coords=points.map(([x,y])=>[x*w,y*h]);
+      ctx.globalAlpha=edit.checked && !selected ? .38 : 1;
+      ctx.strokeStyle=colors[name];
+      ctx.lineWidth=selected?2:1;
+      ctx.beginPath();
+      ctx.moveTo(...coords[0]);
+      for (const p of coords.slice(1)) ctx.lineTo(...p);
+      ctx.closePath();
+      ctx.fillStyle=name==="gesture" && sample?.blocked?"#972f3977":colors[name]+(selected?"38":"12");
+      ctx.fill(); ctx.stroke();
+      if (name==="gesture") {
+        const [x,y]=interpolate(coords,.32,0);
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...interpolate(coords,.32,1));ctx.stroke();
+        if (sample?.x!=null) {
+          const [sx,sy]=interpolate(coords,sample.x,.5);
+          ctx.fillStyle="#ffda85";ctx.fillRect(sx-3,sy-3,6,6);
+        }
+      }
+      if (selected) for (const p of coords) {
+        ctx.beginPath(); ctx.arc(...p,6,0,Math.PI*2);
+        ctx.fillStyle=colors[name]; ctx.fill();
+      }
+      if (!edit.checked || selected) labels.push([wide()?"EINLERNEN":names[name],coords[0][0]+5,coords[0][1]+14]);
     }
     ctx.restore();
-    return [["FELD",a[0]+10,a[1]+14],["DECK",w-35,14],["HAND",w*.32,h-5]];
+    return labels;
   }
-  return {draw,oriented,overlay,height, get points(){return points;},get editing(){return edit.checked;},
+  return {draw,oriented,overlay,height,refresh,
+    get points(){return wide()?{field:[[0,0],[1,0],[1,1],[0,1]],deck:null,hand:null}:active();},
+    get editing(){return edit.checked;},
+    read(bg,frame,threshold){
+      reader??=gestureReader(layout().gesture,canvas.width,height());
+      return reader(bg,frame,threshold);
+    },
     resize(source) {
+      reader=null;
       const [w,h]=size(source);
       if (w && h) canvas.height=Math.round(canvas.width*h/w);
     }};

@@ -2,7 +2,7 @@ import { openIpCamera } from "./ip-camera.js";
 import { alignment } from "./table-alignment.js";
 import { pictureBox } from "./card-picture.js";
 import { titleBox } from "../recognition/title-box.js";
-import { readStrip } from "../recognition/gesture-strip.js";
+
 import { createOpticalGestures } from "../interaction/optical-gestures.js";
 import { openPhoneLink } from "./phone-link.js";
 import { locateCards } from "../recognition/card-regions.js";
@@ -42,12 +42,17 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       if (!view.editing && !background) status("Leere Matte einlernen");
     }
   });
+  const wide=find("wide-learning");
+  const setup=()=>find("studio").open;
+  wide.onchange=()=>view.refresh();
   toggle.onchange = () => {
-    resetTracking();
+    view.refresh();
     toggle.blur();
   };
 
   function resetTracking() {
+    find("mat-state").textContent=background ? "✓ Matte eingelernt · Karten mit Abstand auflegen." : "Räume die Matte vor der Aufnahme frei.";
+    find("learn-hint").textContent="Erst Matte einlernen, dann 1–12 Karten auflegen.";
     gestures.reset(performance.now());
     scanner?.reset();
     cards = [];
@@ -121,22 +126,11 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
     const tableHeight = view.height();
     const threshold = Number(find("contrast").value);
     let sample;
-    if (toggle.checked) {
-      sample = background && readStrip(background, frame, width, tableHeight, height, threshold);
-      ctx.fillStyle = sample?.blocked ? "#972f3977" : "#13584d77";
-      ctx.fillRect(0, tableHeight, width, height - tableHeight);
-      ctx.strokeStyle = "#81d2b3";
-      ctx.strokeRect(0, tableHeight, width * .32, height - tableHeight);
-      ctx.strokeRect(width * .32, tableHeight, width * .68, height - tableHeight);
-      if (sample?.x != null) {
-        ctx.fillStyle = "#ffda85";
-        ctx.fillRect(sample.x * width - 3, tableHeight, 6, 8);
-      }
+    if (toggle.checked && background && !view.editing && !wide.checked && !setup()) {
+      sample=view.read(background,frame,threshold);
     }
-
     ctx.font = "bold 11px sans-serif";
-    const labels = view.overlay(ctx);
-    if (toggle.checked) labels.push(["KLOPFEN", 8, tableHeight + 20], ["WISCHEN    →    →    →", width * .38, tableHeight + 20]);
+    const labels = view.overlay(ctx,sample);
     for (const [label, x, y] of labels) {
       ctx.strokeStyle = "#111";
       ctx.lineWidth = 3;
@@ -145,7 +139,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       ctx.fillText(label, x, y);
     }
     ctx.lineWidth = 1;
-    if (view.editing) return status("Ecken ziehen · Erkennung pausiert");
+    if (view.editing) return status(find("zone").selectedOptions[0].text+" · Ecken ziehen, dann „Fertig“ wählen.");
     if (!background) return status("Leere Matte einlernen");
     cards = locateCards(background, frame, width, tableHeight, threshold, view.points);
     const source=()=>view.oriented(remote || video);
@@ -156,6 +150,18 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       observe=createTableTracker();
       bind.disabled=true;
       return status("Einlernen · Bewegungen pausiert");
+    }
+    if (setup() || wide.checked) {
+      const field=cards.filter(c=>c.zone==="field");
+      field.forEach((card,i)=>{
+        ctx.strokeStyle="#65ffce";
+        ctx.strokeRect(card.left,card.top,card.w,card.h);
+        ctx.fillStyle="#65ffce";
+        ctx.fillRect(card.left,card.top,17,14);
+        ctx.fillStyle="#102721";
+        ctx.fillText(String(i+1),card.left+2,card.top+11);
+      });
+      return status("✓ Matte bereit · "+field.length+" im Aufnahmebereich · Spiel pausiert");
     }
     scanner?.observe(cards,source,canvas);
     if (cards.length > 1) multiple = true;
@@ -184,7 +190,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       }
     });
     const detail = warning || (ids ? "Zugeordnet · " + ids.join(" · ") :
-      cards.length ? "Karte erkannt" : "Keine Karte erkannt. Matte leer einlernen oder Kontrast senken.");
+      cards.length ? "Karte erkannt" : "Matte bereit · Karte auflegen");
     status(cards.length + " erkannt · " + fieldCount + " im Feld · " + detail);
     if (sample) {
       const now = performance.now();
@@ -228,7 +234,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       if (id !== generation) return;
       view.resize(video);
       canvas.hidden = false;
-      find("calibrate").disabled = false;
+      find("calibrate").disabled = view.editing;
       status("Leere Matte einlernen");
       timer = setInterval(sample, 100);
       listDevices().catch(() => {});
@@ -260,7 +266,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
         canvas.hidden = false;
         qr.hidden = true;
         qr.removeAttribute("src");
-        find("calibrate").disabled = false;
+        find("calibrate").disabled = view.editing;
         status("Handy verbunden · Leere Matte einlernen");
       }
       remote?.close();

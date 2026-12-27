@@ -10,6 +10,7 @@ export function startApp() {
   let state = startDeckSession(decks);
   const openDecks = mountDeckDialog(next => {
     decks = next;
+    document.querySelector("#lab").hidden=!!next.virtual;
     restart();
   });
   const restart = () => setState(startDeckSession(decks));

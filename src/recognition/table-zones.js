@@ -1,3 +1,4 @@
+import { zoneAt, fieldCoordinates } from "./zone-layout.js";
 // Clockwise from the upper left, relative to the table above the gesture strip.
 export const defaultField = [[0,0],[.75,0],[.75,.75],[0,.75]];
 const cross = ([x,y],[a,b],[u,v]) => (a-x)*(v-y)-(b-y)*(u-x);
@@ -12,6 +13,11 @@ export function moveCorner(points,index,x,y) {
 }
 
 export function tablePosition(x,y,points=defaultField) {
+  if (!Array.isArray(points)) {
+    const zone=zoneAt(points,x,y);
+    if (!zone) return null;
+    return zone==="field"?fieldCoordinates(points.field,x,y):{x,y,zone};
+  }
   const [a,b,c,d] = points;
   const p = [x,y];
   // Continue the right boundary vertically beyond the two right corners.

@@ -1,3 +1,4 @@
+import { showHandPictures } from "./virtual-hand.js";
 import { referenceDeck, referenceRequest } from "../services/reference-store.js";
 import { mountLearning } from "./learn-cards.js";
 import { normalizeName } from "../services/catalog.js";
@@ -33,6 +34,7 @@ export function mountScanner(panel,getState,suggest) {
   const save=find("save-references"), remove=find("delete-references"), note=find("storage-info");
   let storage, writing, importing=false;
   function storageButtons() {
+    showHandPictures(refs);
     save.disabled=!storage?.ready || !!writing || importing || !refs.size;
     remove.disabled=!storage?.revision || !!writing || importing;
   }
@@ -109,7 +111,7 @@ export function mountScanner(panel,getState,suggest) {
     const updated=new Map(refs);
     for (const {crop,input} of chosen) {
       const variants=[0,.02,.04].map(inset=>signature(crop,false,inset));
-      if (similarity(variants[0],variants[0])===0) return "Zu wenig Bilddetails. Bitte neu aufnehmen.";
+      if (similarity(variants[0],variants[0])===0) return input.value+" · Zu wenig Bilddetails. Überspringen oder neu aufnehmen.";
       updated.set(input.value,{picture:crop.toDataURL("image/jpeg",.92),variants});
     }
     if (updated.size>150) return "Maximal 150 Referenzen je Partie.";
@@ -134,6 +136,7 @@ export function mountScanner(panel,getState,suggest) {
     list.replaceChildren();
   }
   function forgetAll() {
+    find("learn-result").textContent="";
     version++;
     importing=false;
     refs.clear();
@@ -261,6 +264,6 @@ export function mountScanner(panel,getState,suggest) {
     if (tracks.length) clearTracks();
     return true;
   }
-  return {observe,reset,refresh,learningActive,choose:index=>propose(tracks[index]),enabled:()=>enabled.checked && !!names && (model.checked || refs.size>0),
+  return {pictures:()=>showHandPictures(refs),observe,reset,refresh,learningActive,choose:index=>propose(tracks[index]),enabled:()=>enabled.checked && !!names && (model.checked || refs.size>0),
     first:()=>propose(tracks.find(t=>t.match!=null))};
 }

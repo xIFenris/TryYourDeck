@@ -14,6 +14,7 @@ export function mountDeckDialog(onStart) {
       <div class="deck-lists"></div>
       <p><label><input id="guided" type="checkbox"> Geführte Partie · beide Listen nötig · Kampf und mehrere Kreaturen pro Zug</label>
       <select id="first" disabled aria-label="Startspieler"><option value="player">Du beginnst</option><option value="bot">Bot beginnt</option></select></p>
+      <p><label><input id="virtual" type="checkbox"> Virtuell spielen · Hand und Bibliothek am PC, ohne Kamera</label></p>
       <label><input id="practice" type="checkbox" checked> Bot-Training · nach deinem Zug ziehen, ein Standardland und bis zu eine Kreatur spielen</label>
       <p><label><input id="sparring" type="checkbox"> Kampftraining mit Bot · Mehrere Blocker pro Angreifer, nur feste Kampfwerte. Flugfähigkeit, Reichweite, Eile, Wachsamkeit und Verteidiger werden vereinfacht berücksichtigt.</label></p>
       <p id="deck-status" role="status">Lokaler Katalog wird geladen …</p>
@@ -28,6 +29,8 @@ export function mountDeckDialog(onStart) {
   };
   const settings = mountBotSettings(form);
   const guided = form.querySelector("#guided");
+  const virtual=form.querySelector("#virtual");
+  virtual.onchange=()=>{ if (virtual.checked && !guided.checked) guided.click(); };
   const first = form.querySelector("#first");
   const practice = form.querySelector("#practice");
   const sparring = form.querySelector("#sparring");
@@ -36,6 +39,7 @@ export function mountDeckDialog(onStart) {
     if (guided.checked) previous = [practice.checked, sparring.checked];
     [practice.checked, sparring.checked] = guided.checked ? [true,true] : previous;
     practice.dispatchEvent(new Event("change"));
+    if (!guided.checked) virtual.checked=false;
     first.disabled = !guided.checked;
     practice.disabled = guided.checked;
     sparring.disabled = guided.checked || !practice.checked;
@@ -147,7 +151,7 @@ export function mountDeckDialog(onStart) {
     validate();
     if (submit.disabled) return;
     dialog.close();
-    onStart({ ...settings(), guided:guided.checked, first:first.value, player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
+    onStart({ ...settings(), virtual:virtual.checked, guided:guided.checked, first:first.value, player:drafts.player.deck, bot:drafts.bot.deck, sparring:form.querySelector("#sparring").checked, practice:form.querySelector("#practice").checked });
   };
   form.querySelector("#cancel-decks").onclick = () => dialog.close();
   return async () => {
