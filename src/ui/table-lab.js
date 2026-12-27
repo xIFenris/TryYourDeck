@@ -33,6 +33,14 @@ export function mountLab(getState, setState) {
     <div><button id="start">Start</button><button id="stop" disabled>Stopp</button>
     <button id="calibrate" disabled>Leere Matte einlernen</button></div>
     <button id="phone">Handy per WLAN koppeln</button>
+    <details id="ip-settings">
+      <summary>IP Webcam direkt verbinden</summary>
+      <p>Server am Handy starten. Nur im privaten WLAN verwenden. HTTP ist unverschlüsselt.</p>
+      <label>Handy-Adresse
+        <input id="ip-address" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Handy-IP:8080">
+      </label>
+      <button id="ip-connect" type="button">IP Webcam verbinden</button>
+    </details>
     <img hidden id="qr" alt="Mit dem Handy scannen" style="width:100%;margin-top:8px">
     <label>Optische Gesten · Test <input id="optical" type="checkbox"></label>
     <div><button id="rotate-table">Drehen ↻ · 0°</button>

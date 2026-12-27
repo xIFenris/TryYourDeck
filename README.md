@@ -180,6 +180,16 @@ Das Training verwendet feste Werte. Eile, Verteidiger und Wachsamkeit werden ver
 
 Erstschlag wird vor dem normalen Schaden verrechnet. Doppelschlag wirkt in beiden Schadensschritten. Fällt der Blocker im ersten Schritt, trifft der zweite Schlag den Spieler nur mit Trampelschaden. Unzerstörbare Kreaturen überleben tödlichen Kampfschaden und Todesberührung. Todesberührung benötigt mindestens einen Schadenspunkt. Mit Trampelschaden geht überschüssiger Schaden an den verteidigenden Spieler. Lebensverknüpfung zählt den gesamten zugefügten Schaden, auch gegen Kreaturen. Die Vorschau zeigt die Änderungen vor der Bestätigung mit **R**.
 
+## IP Webcam von Thyoni Tech direkt verbinden
+
+1. Handy und PC ins gleiche private WLAN bringen. Auf dem Handy in **IP Webcam** den Server starten. Die angezeigte HTTP-Adresse nur am eigenen PC eingeben.
+2. Am PC mit `npm run dev` starten und den localhost-Link öffnen. Unter **Tischkamera → IP Webcam direkt verbinden** die Adresse im Format `http://<HANDY-IP>:<PORT>` eintragen. **IP Webcam verbinden** anklicken. OBS und QR-Code entfallen.
+3. Sobald die Vorschau erscheint, **Leere Matte einlernen** wählen. Dann die Karten auflegen. **Stopp** beendet den Abruf am PC. Den Server am Handy separat beenden.
+
+Der PC ruft bis zu zehn JPEG-Bilder pro Sekunde über `/shot.jpg` ab. Auch bei einer eingefügten Adresse mit `/video` nutzt er Einzelbilder. Private IPv4-Adressen und Ports von 1024 bis 65535 werden unterstützt. Ohne Port verwendet die App 8080. Die Adresse bleibt im Tab. Die App zeichnet den Stream nicht auf.
+
+HTTP ist unverschlüsselt. Nur in einem vertrauenswürdigen privaten Netz einsetzen, ohne Portfreigabe. Andere Teilnehmer im selben Netz können unter Umständen auf das Kamerabild zugreifen. HTTPS und Anmeldung werden in diesem Modus nicht unterstützt. Bei geschützter Kamera die vorhandene Absicherung beibehalten und eine andere Kameraquelle wählen.
+
 ## IP Webcam von Thyoni Tech über OBS nutzen
 
 1. Handy und PC ins gleiche private WLAN bringen. In IP Webcam den lokalen Server starten. Cloud-Streaming und Portfreigaben sind dafür unnötig.

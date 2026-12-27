@@ -57,3 +57,6 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 #reference-storage {margin:10px 0;padding:8px;border:1px solid #46544b;border-radius:8px}
 #reference-storage legend {color:#81d2b3;font-size:12px}
 #lab #storage-info {margin-bottom:0}
+#ip-settings {margin:10px 0}
+#ip-settings summary {color:#81d2b3;cursor:pointer}
+#ip-address {width:100%;box-sizing:border-box;padding:8px;color:inherit;background:#0d1211;border:1px solid #46544b;border-radius:6px}

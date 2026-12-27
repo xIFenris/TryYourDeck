@@ -1,3 +1,4 @@
+import { openIpCamera } from "./ip-camera.js";
 import { alignment } from "./table-alignment.js";
 import { pictureBox } from "./card-picture.js";
 import { titleBox } from "../recognition/title-box.js";
@@ -73,7 +74,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
     qr.hidden = true;
     qr.removeAttribute("src");
     device.disabled = false;
-    find("phone").disabled = false;
+    find("ip-connect").disabled = find("ip-address").disabled = find("phone").disabled = false;
     clearInterval(timer);
     stream?.getTracks().forEach(track => track.stop());
     stream = video.srcObject = background = null;
@@ -238,16 +239,20 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
     }
   }
 
-  find("phone").onclick = () => {
+  function startRemote(ip) {
     stop();
+    const id=generation;
+    find("ip-connect").disabled = find("ip-address").disabled = true;
     find("phone").disabled = device.disabled = find("start").disabled = true;
     find("stop").disabled = false;
     status("Verbindung wird vorbereitet …");
-    disconnect = openPhoneLink(code => {
+    const showCode = code => {
       qr.src = code;
       qr.hidden = false;
       status("QR-Code innerhalb von 2 Minuten scannen und am Handy starten.");
-    }, image => {
+    };
+    const frame = image => {
+      if (id!==generation) return image.close();
       if (!remote || image.width !== remote.width || image.height !== remote.height) {
         background=null;
         resetTracking();
@@ -261,10 +266,26 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
       remote?.close();
       remote = image;
       sample();
-    }, message => {
+    };
+    const error = message => {
+      if (id!==generation) return;
       stop();
       status(message);
-    });
+    };
+    disconnect = ip ? openIpCamera(ip,frame,error) : openPhoneLink(showCode,frame,error);
+  }
+  find("phone").onclick = () => startRemote();
+  const address=find("ip-address");
+  find("ip-connect").onclick = () => {
+    if (!address.value.trim()) return status("Bitte zuerst die Handy-Adresse eingeben.");
+    startRemote(address.value.trim());
+  };
+  address.onkeydown = event => {
+    if (event.key==="Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      find("ip-connect").click();
+    }
   };
   find("start").onclick = start;
   find("stop").onclick = stop;

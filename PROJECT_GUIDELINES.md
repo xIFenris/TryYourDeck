@@ -238,3 +238,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/services/reference-store.js` bildet den Deckschlüssel aus sortierten eindeutigen Namen. Nur Schlüssel, Versionskennung, Positionsnummern und ausgewählte JPEG-Referenzen an den lokalen PC senden. Keine Listen, Dateipfade oder Videos.
 - `server/references.js` verarbeitet ausschließlich lokale Anfragen desselben Ursprungs am PC. Die Handyseite erhält keinen Speicherzugriff. Dateien außerhalb des Repositories im Benutzerordner unter `.tryyourdeck/references` belassen. Keine statische Freigabe und keine Protokollierung.
 - Änderungen nur nach explizitem Speichern. Vor Überschreiben und Löschen nachfragen. Veraltete Versionen abweisen. `tests/camera/references.test.js` nutzt ausschließlich temporäre Testverzeichnisse und synthetische Daten.
+
+### IP Webcam
+
+- `src/camera/ip-camera.js` ruft jeweils nur ein Bild ab. Beim Stoppen auch laufende Anfragen abbrechen. Keine dauerhafte Speicherung von Adressen oder Kameradaten.
+- `server/ip-camera.js` nur am lokalen PC für gleichursprüngliche POST-Anfragen nutzen. Ausschließlich private IPv4-Literale, feste Route `/shot.jpg`, keine Weiterleitungen, Anmeldedaten oder Protokollierung. Größen- und Zeitgrenzen beibehalten. Tests mit synthetischen Antworten in `tests/camera/ip-camera.test.js`.
