@@ -4,6 +4,7 @@ import { previewCombat, resolveCombat } from "../game/practice-combat.js";
 function describe(unit) {
   return unit.name + " " + unit.power + "/" + unit.health +
     (unit.flying ? " · Flugfähigkeit" : unit.reach ? " · Reichweite" : "") +
+    (unit.doubleStrike ? " · Doppelschlag" : "") + (unit.indestructible ? " · Unzerstörbar" : "") +
     (unit.firstStrike ? " · Erstschlag" : "") + (unit.trample ? " · Trampelschaden" : "") +
     (unit.deathtouch ? " · Todesberührung" : "") + (unit.lifelink ? " · Lebensverknüpfung" : "");
 }

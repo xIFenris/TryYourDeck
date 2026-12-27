@@ -9,6 +9,7 @@ export function publicUnits(state, side) {
     const [power, health] = card.stats.split("/").map(Number);
     return [{
       id: bot ? index : item.id, name: card.name, power, health, tapped: Boolean(item.tapped),
+      doubleStrike:!!card.doubleStrike, indestructible:!!card.indestructible,
       firstStrike:!!card.firstStrike, trample:!!card.trample,
       deathtouch:!!card.deathtouch, lifelink:!!card.lifelink,
       flying:!!card.flying, reach:!!card.reach,

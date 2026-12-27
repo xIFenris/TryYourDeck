@@ -154,3 +154,41 @@ test("simultaneous lifelink saves the defender but cannot undo lethal first stri
   assert.equal(final.players.player.life,-1);
   assert.equal(final.botDeck.field.length,2);
 });
+
+test("double strike accumulates damage and carries only trample through a lost blocker",()=>{
+  const a = unit(1,3,4,{doubleStrike:true,lifelink:true});
+  const b = unit(2,2,2);
+  const blocks = new Map([[1,b]]);
+  const fight = ()=>outcome([a],blocks);
+  assert.equal(outcome([a],new Map()).damage,6);
+  assert.equal(fight().attackGain,3);
+  assert.equal(fight().damage,0);
+  a.trample = true;
+  assert.equal(fight().damage,4);
+  assert.equal(fight().attackGain,6);
+  b.health = 5;
+  assert.equal(fight().damage,1);
+  assert.deepEqual(fight().fallenDefenders,[b]);
+  assert.equal(b.health,5);
+});
+
+test("indestructible survives deathtouch and double strike while lifelink still counts",()=>{
+  const a = unit(1,2,3,{indestructible:true});
+  const b = unit(2,2,1,{doubleStrike:true,deathtouch:true,lifelink:true});
+  const blocks = new Map([[1,b]]);
+  const result = outcome([a],blocks);
+  assert.equal(result.defenseGain,4);
+  assert.equal(result.fallenAttackers.length,0);
+  assert.deepEqual(result.fallenDefenders,[b]);
+  a.indestructible = false;
+  b.deathtouch = false;
+  assert.deepEqual(outcome([a],blocks).fallenAttackers,[a]);
+});
+
+test("a surviving indestructible blocker can take both hits without losing trample damage",()=>{
+  const a = unit(1,4,4,{doubleStrike:true,trample:true});
+  const b = unit(2,1,3,{indestructible:true});
+  const result = outcome([a],new Map([[1,b]]));
+  assert.equal(result.damage,5);
+  assert.equal(result.fallenDefenders.length,0);
+});

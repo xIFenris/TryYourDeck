@@ -30,6 +30,8 @@ export function normalizeCard(raw) {
     creature: !raw.card_faces && /\bCreature\b/.test(raw.type_line.split(" — ")[0]),
     mana: String(raw.mana_cost ?? ""),
     stats: raw.power != null && raw.toughness != null ? raw.power + "/" + raw.toughness : "",
+    doubleStrike: keywords.includes("Double strike"),
+    indestructible: keywords.includes("Indestructible"),
     firstStrike: keywords.includes("First strike"),
     trample: keywords.includes("Trample"),
     deathtouch: keywords.includes("Deathtouch"),
