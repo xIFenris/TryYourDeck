@@ -1,3 +1,4 @@
+import { alignment } from "./table-alignment.js";
 import { pictureBox } from "./card-picture.js";
 import { titleBox } from "../recognition/title-box.js";
 import { readStrip } from "../recognition/gesture-strip.js";
@@ -8,7 +9,7 @@ import { createFieldTracker } from "../recognition/field-tracker.js";
 import { createTableTracker } from "../recognition/table-tracker.js";
 import { createInteractionEvent } from "../interaction/interaction-events.js";
 
-export function connectCamera(panel, onCandidate, search) {
+export function connectCamera(panel, onCandidate, search, clearProposal) {
   const find = id => panel.querySelector("#" + id);
   const video = document.createElement("video");
   video.muted = video.playsInline = true;
@@ -24,6 +25,18 @@ export function connectCamera(panel, onCandidate, search) {
 
   const gestures = createOpticalGestures();
   const toggle = find("optical");
+  const view = alignment(find,canvas,rotated=>{
+    clearProposal?.();
+    if (rotated) {
+      background=null;
+      view.resize(remote || video);
+    }
+    resetTracking();
+    if (!canvas.hidden) {
+      sample();
+      if (!view.editing && !background) status("Leere Matte einlernen");
+    }
+  });
   toggle.onchange = () => {
     resetTracking();
     toggle.blur();
@@ -73,17 +86,17 @@ export function connectCamera(panel, onCandidate, search) {
     find("read-title").textContent = full.checked ? "Kartenfoto lesen" : "Namen lesen";
   };
   full.onchange();
-  find("photo").onclick = () => search.capture(remote || video);
+  find("photo").onclick = () => search.capture(view.oriented(remote || video));
   find("read-title").onclick = () => {
-    if (!full.checked) return search.scan(() => remote || video);
-    if (find("draft").hidden) search.capture(remote || video);
+    if (!full.checked) return search.scan(() => view.oriented(remote || video));
+    if (find("draft").hidden) search.capture(view.oriented(remote || video));
     if (!find("draft").hidden) search.scan(() => find("draft"), true);
   };
 
   function sample(calibrate = false) {
-    if (!remote && video.readyState < 2) return;
+    if (!remote && (!stream || video.readyState < 2)) return;
     const { width, height } = canvas;
-    ctx.drawImage(remote || video, 0, 0, width, height);
+    view.draw(ctx,remote || video);
     if (find("card-search").open) {
       ctx.strokeStyle = "#81d2b3";
       ctx.lineWidth = 2;
@@ -98,7 +111,7 @@ export function connectCamera(panel, onCandidate, search) {
       background = frame;
       resetTracking();
     }
-    const tableHeight = toggle.checked ? Math.round(height * .78) : height;
+    const tableHeight = view.height();
     const threshold = Number(find("contrast").value);
     let sample;
     if (toggle.checked) {
@@ -113,10 +126,9 @@ export function connectCamera(panel, onCandidate, search) {
         ctx.fillRect(sample.x * width - 3, tableHeight, 6, 8);
       }
     }
-    ctx.strokeStyle = "#ffda85";
-    ctx.strokeRect(0, 0, width * .75, tableHeight * .75);
+
     ctx.font = "bold 11px sans-serif";
-    const labels = [["FELD", 4, 14], ["DECK", width * .75 + 4, 14], ["HAND", 4, tableHeight - 6]];
+    const labels = view.overlay(ctx);
     if (toggle.checked) labels.push(["KLOPFEN", 8, tableHeight + 20], ["WISCHEN    →    →    →", width * .38, tableHeight + 20]);
     for (const [label, x, y] of labels) {
       ctx.strokeStyle = "#111";
@@ -126,8 +138,9 @@ export function connectCamera(panel, onCandidate, search) {
       ctx.fillText(label, x, y);
     }
     ctx.lineWidth = 1;
-    if (!background) return;
-    cards = locateCards(background, frame, width, tableHeight, threshold);
+    if (view.editing) return status("Ecken ziehen · Erkennung pausiert");
+    if (!background) return status("Leere Matte einlernen");
+    cards = locateCards(background, frame, width, tableHeight, threshold, view.points);
     if (cards.length > 1) multiple = true;
     bind.disabled = cards.length < 2 || find("target").disabled;
     let candidate, ids, warning;
@@ -189,7 +202,7 @@ export function connectCamera(panel, onCandidate, search) {
       input.getVideoTracks()[0].onended = () => { if (id === generation) stop(); };
       await video.play();
       if (id !== generation) return;
-      canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
+      view.resize(video);
       canvas.hidden = false;
       find("calibrate").disabled = false;
       status("Leere Matte einlernen");
@@ -212,8 +225,10 @@ export function connectCamera(panel, onCandidate, search) {
       qr.hidden = false;
       status("QR-Code innerhalb von 2 Minuten scannen und am Handy starten.");
     }, image => {
-      if (!remote) {
-        canvas.height = Math.round(canvas.width * image.height / image.width);
+      if (!remote || image.width !== remote.width || image.height !== remote.height) {
+        background=null;
+        resetTracking();
+        view.resize(image);
         canvas.hidden = false;
         qr.hidden = true;
         qr.removeAttribute("src");

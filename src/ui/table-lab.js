@@ -34,7 +34,12 @@ export function mountLab(getState, setState) {
     <button id="phone">Handy per WLAN koppeln</button>
     <img hidden id="qr" alt="Mit dem Handy scannen" style="width:100%;margin-top:8px">
     <label>Optische Gesten · Test <input id="optical" type="checkbox"></label>
+    <div><button id="rotate-table">Drehen ↻ · 0°</button>
+    <label><input id="mirror-table" type="checkbox"> Spiegeln</label></div>
     <canvas hidden width="320" id="preview"></canvas>
+    <div><label><input type="checkbox" id="edit-field"> Feld anpassen</label>
+    <button id="reset-field">Feld zurücksetzen</button></div>
+    <p>Deck rechts, Hand unten. Unter „Feld anpassen“ die vier Ecken der Kreaturenzone ziehen. Zum Spielen Haken entfernen.</p>
     <p id="signal">Kamera aus</p>
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
     <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
@@ -159,7 +164,7 @@ export function mountLab(getState, setState) {
     if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));
   });
   const search = mountCardSearch(panel, getState, suggest, createCardLookup());
-  const stop = connectCamera(panel, suggest, search);
+  const stop = connectCamera(panel, suggest, search, clear);
   new MutationObserver(() => {
     if (panel.hidden) stop();
     clear();

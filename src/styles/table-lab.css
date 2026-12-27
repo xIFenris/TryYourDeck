@@ -41,3 +41,4 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 
 .my-zones {pointer-events:none}
 .my-zones > * {pointer-events:auto}
+#preview.editing {touch-action:none;cursor:crosshair;outline:2px solid #65ffce;max-height:60vh}

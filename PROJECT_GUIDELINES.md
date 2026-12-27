@@ -216,3 +216,8 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 - `src/services/scryfall.js` erkennt ausschließlich eindeutige Einzeleffekte und speichert nur strukturierte Merkmale.
 - `src/bot/targeting.js` bewertet sichtbare Ziele und prüft Mana. Keine privaten Informationen oder Modellaufrufe für die Zielauswahl verwenden.
 - `src/game/targeted-spell.js` verrechnet eine bestätigte Aktion anhand der Karteninstanz. Neutralisieren verbraucht den Zauber und das bereits bezahlte Mana. Einzeltests in `tests/cards/targeting.test.js`, Partietests in `tests/cards/self-play.test.js`.
+
+### Ausrichtung und Kreaturenzone
+
+- `src/camera/table-alignment.js` richtet Kamera, Vorschau, Scan und Foto gemeinsam aus. Die vier Eckpunkte bleiben nur im Arbeitsspeicher. Beim Einstellen keine Bewegungen auslösen.
+- `src/recognition/table-zones.js` ordnet Kartenmittelpunkte dem Feld, der Hand oder dem Deck zu und gleicht schräge Spalten aus. Der Gestenstreifen bleibt außerhalb der Zonen. Nur synthetische Szenen in `tests/camera/field.test.js` verwenden.

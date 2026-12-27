@@ -1,3 +1,4 @@
+import { defaultField, moveCorner, tablePosition } from "../../src/recognition/table-zones.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { locateCards } from "../../src/recognition/card-regions.js";
@@ -50,4 +51,25 @@ test("long visibility loss requires rebinding", () => {
   hold(observe, initial);
   for (let i=0; i<22; i++) observe([]);
   assert.ok(observe(initial).warning);
+});
+
+test("deck right, hand below, field corners stay convex",()=>{
+  assert.equal(tablePosition(.85,.85).zone,"deck");
+  assert.equal(tablePosition(.3,.85).zone,"hand");
+  assert.equal(tablePosition(.3,.55).zone,"field");
+  assert.equal(moveCorner(defaultField,0,.7,.7),defaultField);
+  const corners=moveCorner(defaultField,2,.75,.48);
+  assert.equal(tablePosition(.7,.64,corners).zone,"hand");
+  assert.equal(tablePosition(.1,.64,corners).zone,"field");
+  assert.equal(tablePosition(.8,.3,corners).zone,"deck");
+});
+
+test("angled rows map to stable columns and discard outside cards",()=>{
+  const corners=[[.2,.1],[.6,.1],[.85,.75],[.05,.75]];
+  assert.equal(tablePosition(.04,.4,corners),null);
+  assert.equal(tablePosition(.4,.05,corners),null);
+  const near=tablePosition(.635,.685,corners);
+  const far=tablePosition(.515,.165,corners);
+  assert.ok(Math.abs(near.x-far.x)<.001);
+  assert.ok(near.y-far.y>.4);
 });

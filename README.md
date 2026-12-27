@@ -164,12 +164,12 @@ Der Spieltisch läuft lokal auf Port 4173. Das Handy sendet einzelne JPEG-Bilder
 
 1. Handy über den WLAN-Modus koppeln oder als PC-Webcam verbinden. Für die Webcam den lokalen Link von Vite verwenden.
 2. Nur im Webcam-Modus unter „Tischkamera“ auf Start klicken und Zugriff erlauben. Bei Bedarf Kamera wechseln. Das Bild bleibt im Browser, ohne Ton, Upload oder Aufzeichnung.
-3. Kamera senkrecht fixieren. Bei gleichmäßigem Licht die leere, einfarbige Matte einlernen. Bei Kamerabewegung oder Lichtwechsel erneut einlernen.
+3. Kamera stabil befestigen. Unter **Drehen ↻** das Bild in 90°-Schritten ausrichten, bis deine Hand unten liegt. Bei vertauschten Seiten **Spiegeln** aktivieren. Das Deck gehört rechts ins Bild. **Feld anpassen** aktivieren und die vier türkisen Ecken mit Maus oder Finger auf die Kreaturenzone ziehen. Zum Weiterspielen den Haken entfernen und **Leere Matte einlernen** drücken. Nach dem Drehen, Spiegeln oder Verschieben der Kamera erneut einlernen. Nach einer Änderung der Ecken mehrere Karten mit M neu zuordnen. **Feld zurücksetzen** stellt die ursprünglichen Ecken wieder her. Die Einstellungen gelten bis zum Neuladen.
 4. Eine einzelne kontrastreiche Karte verwenden. Die Testkreatur ist türkis markiert und über die Nummer wählbar. Jede Position etwa eine halbe Sekunde ruhig halten, Hand aus dem Bild nehmen. Der grüne Rahmen zeigt die gefundene Form. Bei Schatten den Kontrastregler erhöhen.
-5. Die rechte Spalte stellt das Deck dar, unten links ist die Handzone, oben links das Feld. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
+5. Rechts liegt das Deck, unter dem gelben Rahmen die Handzone und im Rahmen die Kreaturenzone. Links und oberhalb des Rahmens werden Karten ignoriert. Deck → Hand schlägt Ziehen vor, Hand → Feld eine neue Demo-Kreatur. Auf dem Feld die Karte am selben Ort um 90° drehen oder in der Kampfphase um mindestens 15 % der Bildhöhe nach oben schieben.
 6. Enter übernimmt, Esc verwirft, Z nimmt die letzte direkt zuvor bestätigte Testaktion zurück. Stopp oder Schließen des Panels beendet den Stream.
 
-Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
+Die vier Ecken korrigieren die Positionszuordnung. Bei flachem Blickwinkel können die Kartenformen zu stark verzerrt sein. Das Verfahren vergleicht Bildausschnitte. Überlappende Karten, ein echter Stapel, Spiegelungen oder Hände können die Erkennung stören. Die Bewegungserkennung liest keine Namen. Dafür den Scanmodus verwenden. Während einer offenen Rückfrage werden weitere Vorschläge ignoriert. Nach einer Korrektur bei Bedarf die physische Ausgangslage wiederherstellen.
 
 ## Eigene Kartengrafiken und Kartendaten
 

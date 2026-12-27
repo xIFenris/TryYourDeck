@@ -1,5 +1,6 @@
+import { tablePosition } from "./table-zones.js";
 // Erode isolated noise, then measure each connected foreground region separately.
-export function locateCards(background, frame, width, height, threshold = 48) {
+export function locateCards(background, frame, width, height, threshold = 48, points) {
   const size = width * height;
   const mask = new Uint8Array(size);
   const stack = new Int32Array(size);
@@ -39,19 +40,20 @@ export function locateCards(background, frame, width, height, threshold = 48) {
         stack[length++] = next;
       }
     }
-    const card = measure(left, top, right, bottom, count, width, height);
+    const card = measure(left, top, right, bottom, count, width, height, points);
     if (card) regions.push(card);
   }
   return regions.sort((a, b) => a.x - b.x);
 }
 
-function measure(left, top, right, bottom, count, width, height) {
+function measure(left, top, right, bottom, count, width, height, points) {
   const w = right - left + 1, h = bottom - top + 1;
   const ratio = Math.max(w, h) / Math.min(w, h);
   if (count < width * height * 0.006 || count > width * height * 0.2
     || count < w * h * 0.55 || ratio < 1.15 || ratio > 1.85) return null;
   const x = (left + w / 2) / width, y = (top + h / 2) / height;
-  const zone = x >= 0.75 ? "deck" : y >= 0.75 ? "hand" : "field";
-  return { left, top, w, h, x, y, zone, tapped: w > h };
+  const position = tablePosition(x,y,points);
+  if (!position) return null;
+  return { left, top, w, h, ...position, tapped: w > h };
 }
 
