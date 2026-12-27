@@ -47,3 +47,10 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 #references {width:100%;font-size:12px}
 #visual-results button {display:flex;align-items:center;text-align:left;gap:8px;width:100%}
 #visual-results img {width:54px;height:76px;object-fit:contain}
+#learn-dialog {width:min(740px,94vw);max-height:90vh;background:#101815;color:#e3ede8;border:1px solid #527d68;border-radius:14px;padding:20px}
+#learn-dialog::backdrop {background:#030908ce}
+#lab #learn-dialog .samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
+#lab #learn-dialog label {display:grid;justify-items:center;justify-content:stretch;min-width:0;padding:10px;background:#1a2622;border-radius:8px}
+#learn-dialog canvas {width:112px;max-width:100%;height:auto;border-radius:5px}
+#learn-dialog select {width:100%;min-width:0}
+#learn-dialog button[type=submit] {background:#245d4b}

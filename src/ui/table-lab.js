@@ -45,6 +45,9 @@ export function mountLab(getState, setState) {
     <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="32"><output id="contrast-value">32</output></label>
     <details id="visual-settings">
       <summary>Deckbilder erkennen</summary>
+      <button id="learn-cards" disabled>I · Feldkarten einlernen</button>
+      <p>1–12 Karten aus deinem Deck ins Feld legen. Die Aufnahmen bleiben in diesem Tab.</p>
+      <button id="forget-cards" disabled>Referenzen löschen</button>
       <label><input id="visual-on" type="checkbox"> Bildvergleich aktiv</label>
       <label><input id="visual-model" type="checkbox"> CollectorVision lokal · optional</label>
       <label>Eigene Fotos · englischer Kartenname
@@ -170,6 +173,8 @@ export function mountLab(getState, setState) {
       return el(key === "+" ? "add-mark" : "remove-mark").click();
     }
     if (event.target.matches("select")) return;
+    if (key === "i" && !queue.current()) return el("learn-cards").click();
+    if (/^[1-9]$/.test(key) && !queue.current()) return scanner.choose(Number(key)-1);
     if (key === "v") return scanner.first();
     if (key === "m") return el("bind-cards").click();
     if (key === "z") return el("undo").click();

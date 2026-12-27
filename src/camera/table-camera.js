@@ -147,7 +147,16 @@ export function connectCamera(panel, onCandidate, search, clearProposal, scanner
     if (view.editing) return status("Ecken ziehen · Erkennung pausiert");
     if (!background) return status("Leere Matte einlernen");
     cards = locateCards(background, frame, width, tableHeight, threshold, view.points);
-    scanner?.observe(cards,()=>view.oriented(remote || video),canvas);
+    const source=()=>view.oriented(remote || video);
+    if (scanner?.learningActive(cards,source,canvas)) {
+      gestures.reset(performance.now());
+      field=null;
+      multiple=false;
+      observe=createTableTracker();
+      bind.disabled=true;
+      return status("Einlernen · Bewegungen pausiert");
+    }
+    scanner?.observe(cards,source,canvas);
     if (cards.length > 1) multiple = true;
     const fieldCount = cards.filter(card=>card.zone==="field").length;
     const slots = find("target").length;

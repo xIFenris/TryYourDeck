@@ -1,3 +1,4 @@
+import { mountLearning } from "./learn-cards.js";
 import { normalizeName } from "../services/catalog.js";
 import { fingerprint, similarity, deckHit, stableVote } from "../recognition/visual-match.js";
 import { flattenCard } from "../camera/card-crop.js";
@@ -26,20 +27,49 @@ export function mountScanner(panel,getState,suggest) {
   const enabled=find("visual-on"), model=find("visual-model"), files=find("references");
   const status=find("visual-info"), list=find("visual-results");
   const refs=new Map();
+  const forget=find("forget-cards");
   let tracks=[], names, cursor=0, busy=false, next=0, controller, version=0;
+  const learning=mountLearning(panel,chosen=>{
+    const updated=new Map(refs);
+    for (const {crop,input} of chosen) {
+      const variants=[0,.02,.04].map(inset=>signature(crop,false,inset));
+      if (similarity(variants[0],variants[0])===0) return "Zu wenig Bilddetails. Bitte neu aufnehmen.";
+      updated.set(input.value,{picture:crop.toDataURL("image/jpeg",.92),variants});
+    }
+    if (updated.size>150) return "Maximal 150 Referenzen je Partie.";
+    version++;
+    refs.clear();
+    for (const [name,ref] of updated) refs.set(name,ref);
+    enabled.checked=true;
+    forget.disabled=false;
+    clearTracks();
+    status.textContent=refs.size+" Karten eingelernt · Bildvergleich aktiv";
+  });
   function reset() {
+    learning.close();
+    clearTracks();
+  }
+  function clearTracks() {
     tracks=[];
     cursor=0;
     controller?.abort();
     list.replaceChildren();
   }
+  function forgetAll() {
+    version++;
+    refs.clear();
+    forget.disabled=true;
+    reset();
+  }
+  forget.onclick=()=>{
+    forgetAll();
+    status.textContent="Referenzen gelöscht. Bereits ausgespielte Karten bleiben am Tisch.";
+  };
   function refresh() {
     if (names===getState().playerDeck) return;
     names=getState().playerDeck;
-    refs.clear();
-    version++;
-    reset();
-    status.textContent=names ? "Eigene Fotos wählen oder lokales Modell einschalten." : "Zuerst ein eigenes Deck laden.";
+    forgetAll();
+    status.textContent=names ? "I · Karten einlernen, eigene Fotos wählen oder lokales Modell einschalten." : "Zuerst ein eigenes Deck laden.";
   }
   model.onchange=()=>{ if (model.checked) enabled.checked=true; enabled.onchange(); };
   enabled.onchange=()=>{
@@ -52,9 +82,9 @@ export function mountScanner(panel,getState,suggest) {
     files.value="";
     if (!selected.length) return;
     if (!names) { status.textContent="Zuerst Deck laden."; return; }
-    const token=++version;
-    refs.clear();
-    reset();
+    forgetAll();
+    const token=version;
+    forget.disabled=false;
     const key=name=>normalizeName(name.replace(/[<>:"/\\|?*]/g," "));
     const lookup=new Map(names.map(name=>[key(name),name]));
     status.textContent="Vergleiche Dateinamen mit deinem Deck …";
@@ -71,6 +101,7 @@ export function mountScanner(panel,getState,suggest) {
       } catch { /* unreadable or oversized local file */ }
     }
     if (token!==version) return;
+    forget.disabled=!refs.size;
     enabled.checked=!!refs.size || model.checked;
     status.textContent=refs.size+" eigene Referenzen geladen · Dateiname = englischer Kartenname";
   };
@@ -100,7 +131,7 @@ export function mountScanner(panel,getState,suggest) {
     const field=cards.filter(c=>c.zone==="field");
     if (field.length!==tracks.length || field.some((c,i)=>Math.abs(c.x-tracks[i].x)>.045 ||
       Math.abs(c.y-tracks[i].y)>.045 || c.tapped!==tracks[i].tapped)) {
-      reset();
+      clearTracks();
       tracks=field.map(c=>({x:c.x,y:c.y,tapped:c.tapped,history:[]}));
       next=performance.now()+250;
     }
@@ -113,8 +144,8 @@ export function mountScanner(panel,getState,suggest) {
       if (t.sig && similarity(sig,t.sig)<.58) {
         t.history=[]; t.match=null; render();
       }
-      t.sig=sig;
       if (t.match!=null) return;
+      t.sig=sig;
       const local=[...refs].map(([name,ref])=>[name,Math.max(...ref.variants.flatMap(v=>[similarity(sig,v),similarity(reverse,v)]))]);
       let hit=deckHit(local,names,.70,.07);
       if (hit===null && model.checked) {
@@ -126,7 +157,7 @@ export function mountScanner(panel,getState,suggest) {
       }
       const match=stableVote(t.history,hit);
       status.textContent=hit===null ? "Kein sicherer Decktreffer · Licht und Abstand prüfen." :
-        match===null ? "Treffer wird geprüft …" : "Treffer anklicken oder V für den ersten · Enter bestätigt";
+        match===null ? "Treffer wird geprüft …" : "Treffer anklicken oder Nummer drücken · Enter bestätigt";
       if (match!==null) {
         t.match=match;
         t.picture=refs.get(names[match])?.picture ?? crop.toDataURL("image/jpeg",.92);
@@ -139,6 +170,12 @@ export function mountScanner(panel,getState,suggest) {
       }
     } finally { busy=false; next=performance.now()+160; }
   }
-  return {observe,reset,refresh,enabled:()=>enabled.checked && !!names && (model.checked || refs.size>0),
+  function learningActive(cards,source,preview) {
+    refresh();
+    if (!learning.capture(cards,source,preview,names)) return false;
+    if (tracks.length) clearTracks();
+    return true;
+  }
+  return {observe,reset,refresh,learningActive,choose:index=>propose(tracks[index]),enabled:()=>enabled.checked && !!names && (model.checked || refs.size>0),
     first:()=>propose(tracks.find(t=>t.match!=null))};
 }
