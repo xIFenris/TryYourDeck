@@ -35,6 +35,11 @@ export function bindGuided(state, setState) {
   const phase = state.reaction ? "Gegenzauber" : finished ? "Partie beendet" : state.combat ? "Blocken" : title;
   document.querySelector("#phase").textContent = phase;
   add("strong",phase);
+  if (state.commanders) {
+    const leader=guide.pool.find(e=>e.commander && e.count);
+    const available=[leader?.card.name,state.botDeck.commander?.name].filter(Boolean);
+    if (available.length) add("span","Kommando · "+available.join(" · "));
+  }
   document.querySelector("#next-turn").disabled = !canEndTurn(state);
   if (finished) {
     add("span",state.log[0].message);
@@ -52,7 +57,7 @@ export function bindGuided(state, setState) {
   if (canPlay(state.phase)) {
     const select = add("select","","guided-card");
     select.setAttribute("aria-label","Physische Handkarte aus der Deckliste auswählen");
-    guide.pool.forEach(({card,count}) => select.add(new Option(count+"× "+card.name+" "+card.mana)));
+    guide.pool.forEach(({card,count,commander}) => select.add(new Option((commander ? "Kommando · " : "")+count+"× "+card.name+" "+card.mana)));
     const play = add("button","Ausspielen","guided-play");
     const hint = add("span","");
     const refresh = () => {

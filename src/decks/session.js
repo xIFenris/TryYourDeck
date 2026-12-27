@@ -4,16 +4,22 @@ import { createInitialGameState } from "../game/state.js";
 export function startDeckSession(decks, random = Math.random) {
   const state = createInitialGameState();
   const { player, bot } = decks;
+  if (player?.commander || bot?.commander) {
+    state.players.player.life = state.players.bot.life = 40;
+    state.commanders={player:player?.commander,bot:bot?.commander};
+  }
   if (player) {
     state.creatures = [];
     state.players.player.libraryCount = player.size - 7;
     // The physical player controls the order of their deck and their own hand.
     state.playerDeck = player.entries.map(entry => entry.card.name);
+    if (player.commander) state.playerDeck.push(player.commander.name);
   }
   if (bot) {
     const cards = bot.entries.flatMap(({card,count}) => Array(count).fill(card));
     shuffle(cards,random);
     state.botDeck = {
+      commander:bot.commander,
       style:["aggro","control","midrange"].includes(decks.style) ? decks.style : "classic",
       advisor:Boolean(decks.practice && decks.advisor),
       practice:Boolean(decks.practice), sparring:Boolean(decks.practice && decks.sparring), field:[], lands:[], graveyard:[], pending:null, hand: cards.slice(0,7), library: cards.slice(7) };

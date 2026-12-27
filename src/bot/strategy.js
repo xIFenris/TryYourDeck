@@ -4,6 +4,7 @@ const sources = new Map(Object.entries({
 }));
 
 export function sourceColor(card) {
+  if (card.trainingColors) return card.trainingColors;
   if (!card.type?.includes("Basic") || !card.type.includes("Land")) return null;
   return sources.get(card.name.replace(/^Snow-Covered /, "")) ?? null;
 }
@@ -12,17 +13,31 @@ export function payment(mana, lands) {
   if (!/^(?:\{(?:\d+|[WUBRGC])\})+$/.test(mana)) return null;
   const available = lands.flatMap((land, i) => land.tapped ? [] : [i]);
   const spent = [];
+  const symbols = [];
   let generic = 0;
   for (const [,symbol] of mana.matchAll(/\{(\w+)\}/g)) {
     if (/^\d+$/.test(symbol)) {
       generic += Number(symbol);
       continue;
     }
-    const position = available.findIndex(i => lands[i].color === symbol);
-    if (position === -1) return null;
-    spent.push(...available.splice(position, 1));
+    symbols.push(symbol);
   }
-  return available.length >= generic ? spent.concat(available.slice(0, generic)) : null;
+  if (symbols.length+generic>available.length) return null;
+  available.sort((a,b)=>lands[a].color.length-lands[b].color.length);
+  // Reassign flexible sources if a later pip needs a particular color.
+  function assign(index,seen) {
+    for (const i of available) {
+      if (seen.has(i) || !lands[i].color.includes(symbols[index])) continue;
+      seen.add(i);
+      const old=spent.indexOf(i);
+      if (old<0 || assign(old,seen)) { spent[index]=i; return true; }
+    }
+    return false;
+  }
+  for (let i=0;i<symbols.length;i++) {
+    if (!assign(i,new Set())) return null;
+  }
+  return spent.concat(available.filter(i=>!spent.includes(i)).slice(0,generic));
 }
 
 function score(card, cost, style) {

@@ -9,7 +9,7 @@ import { createFieldTracker } from "../recognition/field-tracker.js";
 import { createTableTracker } from "../recognition/table-tracker.js";
 import { createInteractionEvent } from "../interaction/interaction-events.js";
 
-export function connectCamera(panel, onCandidate, search, clearProposal) {
+export function connectCamera(panel, onCandidate, search, clearProposal, scanner) {
   const find = id => panel.querySelector("#" + id);
   const video = document.createElement("video");
   video.muted = video.playsInline = true;
@@ -23,6 +23,10 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
   let cards = [], field, multiple = false;
   const bind = find("bind-cards");
 
+  find("contrast").oninput = () => {
+    find("contrast-value").value = find("contrast").value;
+    resetTracking();
+  };
   const gestures = createOpticalGestures();
   const toggle = find("optical");
   const view = alignment(find,canvas,rotated=>{
@@ -44,6 +48,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
 
   function resetTracking() {
     gestures.reset(performance.now());
+    scanner?.reset();
     cards = [];
     field = null;
     multiple = false;
@@ -98,6 +103,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
     const { width, height } = canvas;
     view.draw(ctx,remote || video);
     if (find("card-search").open) {
+      scanner?.reset();
       ctx.strokeStyle = "#81d2b3";
       ctx.lineWidth = 2;
       ctx.strokeRect(...(full.checked ? pictureBox : titleBox)(width, height));
@@ -141,15 +147,21 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
     if (view.editing) return status("Ecken ziehen · Erkennung pausiert");
     if (!background) return status("Leere Matte einlernen");
     cards = locateCards(background, frame, width, tableHeight, threshold, view.points);
+    scanner?.observe(cards,()=>view.oriented(remote || video),canvas);
     if (cards.length > 1) multiple = true;
-    bind.disabled = cards.length < 2 || find("target").disabled;
+    const fieldCount = cards.filter(card=>card.zone==="field").length;
+    const slots = find("target").length;
+    bind.disabled = fieldCount < 2 || fieldCount !== cards.length || fieldCount > slots || find("target").disabled;
     let candidate, ids, warning;
     if (multiple) {
       if (field) ({ candidate, ids, warning } = field(cards));
-      else warning = "2 bis " + find("target").length + " Karten mit Abstand ins Feld legen und M drücken.";
+      else if (fieldCount < 2 || fieldCount !== cards.length) warning = "Karten trennen und nur ins Feld legen.";
+      else if (scanner?.enabled()) warning = "Bildvergleich aktiv · Treffer unter der Vorschau prüfen.";
+      else if (fieldCount > slots) warning = "Nur " + slots + " eigene Kreaturen angelegt. Erst Karten im Spiel hinzufügen.";
+      else warning = "Mit M den Kreaturen von links nach rechts zuordnen.";
     } else {
       const intent = observe(cards[0]);
-      if (intent) candidate = { intent };
+      if (intent && !(intent==="PLAY_CARD" && scanner?.enabled())) candidate = { intent };
     }
     cards.forEach((card, index) => {
       ctx.strokeStyle = warning ? "#ffda85" : "#65ffce";
@@ -161,7 +173,9 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
         ctx.fillText(ids[index], card.left + 3, card.top + 12);
       }
     });
-    status(warning || (ids ? "Zugeordnet · " + ids.join(" · ") : cards.length ? "Eine Karte erkannt" : "Suche Karte …"));
+    const detail = warning || (ids ? "Zugeordnet · " + ids.join(" · ") :
+      cards.length ? "Karte erkannt" : "Keine Karte erkannt. Matte leer einlernen oder Kontrast senken.");
+    status(cards.length + " erkannt · " + fieldCount + " im Feld · " + detail);
     if (sample) {
       const now = performance.now();
       if (candidate || warning || find("target").disabled) gestures.reset(now);
@@ -195,7 +209,7 @@ export function connectCamera(panel, onCandidate, search, clearProposal) {
     status("Warte auf Kamerafreigabe …");
     try {
       const input = await navigator.mediaDevices.getUserMedia({
-        video: device.value ? { deviceId: { exact: device.value } } : true, audio: false
+        video: { width:{ideal:1920}, height:{ideal:1080}, ...(device.value ? { deviceId:{exact:device.value} } : {}) }, audio: false
       });
       if (id !== generation) return input.getTracks().forEach(track => track.stop());
       stream = video.srcObject = input;

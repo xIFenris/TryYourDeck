@@ -73,3 +73,33 @@ test("angled rows map to stable columns and discard outside cards",()=>{
   assert.ok(Math.abs(near.x-far.x)<.001);
   assert.ok(near.y-far.y>.4);
 });
+
+test("three close, foreshortened cards with dark borders and a skewed left edge",()=>{
+  const bg = new Uint8Array(320*240*4).fill(115);
+  const frame = bg.slice();
+  for (const [left,skew,w,h] of [[54,15,44,55],[117,4,45,52],[176,-4,46,54]]) {
+    for (let y=0;y<h;y++) {
+      const x=left+Math.round(y*skew/h);
+      for (let col=0;col<w;col++) {
+        const i=((36+y)*320+x+col)*4;
+        const border = Math.min(col,y,w-col-1,h-y-1)<5;
+        frame.fill(border ? 42 : 100,i,i+4);
+      }
+    }
+  }
+  const cards=locateCards(bg,frame,320,240,32);
+  assert.equal(cards.length,3);
+  assert.ok(cards.every(card=>card.zone==="field" && !card.tapped));
+  assert.ok(createFieldTracker(cards,[1,2,3]));
+});
+
+test("square shapes and thin open streaks stay unassigned",()=>{
+  const bg=new Uint8Array(320*240*4);
+  const frame=bg.slice();
+  for (let y=0;y<50;y++) {
+    const start=((50+y)*320+50)*4;
+    frame.fill(180,start,start+50*4);
+    frame.fill(180,start+80*4,start+84*4);
+  }
+  assert.deepEqual(locateCards(bg,frame,320,240,32),[]);
+});

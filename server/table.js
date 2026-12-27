@@ -1,3 +1,5 @@
+import { serveVision } from "./vision.js";
+import { servePrecons } from "./precons.js";
 import { serveCatalog } from "./catalog.js";
 import http from "node:http";
 import https from "node:https";
@@ -41,6 +43,8 @@ function serve(origin, handler) {
 }
 
 const receiver = serve(desktop, async (req, send, token, res) => {
+  if (req.url === "/vision") return serveVision(req,res);
+  if (req.method === "GET" && req.url === "/precons.json") return servePrecons(res);
   if (req.method === "GET" && req.url === "/catalog.json") return serveCatalog(res);
   if (req.method === "GET") {
     if (["/ocr/worker.js", "/ocr/core.js", "/ocr/eng.traineddata.gz", "/ocr/deu.traineddata.gz"].includes(req.url)) {

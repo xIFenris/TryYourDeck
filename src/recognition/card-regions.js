@@ -5,6 +5,10 @@ export function locateCards(background, frame, width, height, threshold = 48, po
   const mask = new Uint8Array(size);
   const stack = new Int32Array(size);
   const regions = [];
+  // A slanted card can have a square bounding box. Measure spans within
+  // individual rows and columns, including low-contrast artwork between edges.
+  const rowMin = new Int32Array(height).fill(width), rowMax = new Int32Array(height);
+  const colMin = new Int32Array(width).fill(height), colMax = new Int32Array(width);
   for (let pixel = 0; pixel < size; pixel++) {
     const i = pixel * 4;
     const delta = Math.abs(frame[i] - background[i])
@@ -28,6 +32,10 @@ export function locateCards(background, frame, width, height, threshold = 48, po
     while (length) {
       const index = stack[--length];
       const x = index % width, y = Math.floor(index / width);
+      rowMin[y] = Math.min(rowMin[y],x);
+      rowMax[y] = Math.max(rowMax[y],x);
+      colMin[x] = Math.min(colMin[x],y);
+      colMax[x] = Math.max(colMax[x],y);
       count++;
       left = Math.min(left, x);
       right = Math.max(right, x);
@@ -40,20 +48,40 @@ export function locateCards(background, frame, width, height, threshold = 48, po
         stack[length++] = next;
       }
     }
-    const card = measure(left, top, right, bottom, count, width, height, points);
-    if (card) regions.push(card);
+    const corners=[[width,height],[0,height],[0,0],[width,0]];
+    let horizontal=0, vertical=0, envelope=0;
+    for (let y=top;y<=bottom;y++) {
+      const l=rowMin[y], r=rowMax[y];
+      if (l+y<corners[0][0]+corners[0][1]) corners[0]=[l,y];
+      if (r-y>corners[1][0]-corners[1][1]) corners[1]=[r,y];
+      if (r+y>corners[2][0]+corners[2][1]) corners[2]=[r,y];
+      if (l-y<corners[3][0]-corners[3][1]) corners[3]=[l,y];
+      const span=r-l+1;
+      horizontal=Math.max(horizontal,span);
+      envelope+=span;
+      rowMin[y]=width;
+      rowMax[y]=0;
+    }
+    for (let x=left;x<=right;x++) {
+      vertical=Math.max(vertical,colMax[x]-colMin[x]+1);
+      colMin[x]=height;
+      colMax[x]=0;
+    }
+    const card = measure(left, top, right, bottom, count, width, height, points,
+      horizontal, vertical, envelope);
+    if (card) regions.push({...card,corners});
   }
   return regions.sort((a, b) => a.x - b.x);
 }
 
-function measure(left, top, right, bottom, count, width, height, points) {
+function measure(left, top, right, bottom, count, width, height, points, horizontal, vertical, envelope) {
   const w = right - left + 1, h = bottom - top + 1;
-  const ratio = Math.max(w, h) / Math.min(w, h);
-  if (count < width * height * 0.006 || count > width * height * 0.2
-    || count < w * h * 0.55 || ratio < 1.15 || ratio > 1.85) return null;
+  const ratio = Math.max(horizontal, vertical) / Math.min(horizontal, vertical);
+  if (envelope < width * height * 0.006 || w*h > width * height * 0.2
+    || envelope < w*h*.58 || count < envelope*.16 || ratio < 1.08 || ratio > 1.85) return null;
   const x = (left + w / 2) / width, y = (top + h / 2) / height;
   const position = tablePosition(x,y,points);
   if (!position) return null;
-  return { left, top, w, h, ...position, tapped: w > h };
+  return { left, top, w, h, ...position, tapped: horizontal > vertical };
 }
 

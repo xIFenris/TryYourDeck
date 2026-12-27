@@ -29,6 +29,35 @@ npm run dev
 
 Für das Training mit eigenen Listen richte als Nächstes den [Kartenkatalog](#lokalen-kartenkatalog-einrichten) ein. Für den Kameratest kannst du direkt eine [Webcam verwenden](#tischkamera-testen) oder dein [Handy über WLAN verbinden](#handy-direkt-über-wlan-koppeln).
 
+## Scions & Spellcraft gegen Counter Blitz
+
+Unter **Decks** die gleichnamige Vorlage anklicken, Startspieler wählen und den Decktest starten. Der PC lädt auf Knopfdruck zwei feste [MTGJSON-Decks](https://mtgjson.com/downloads/) aus der [Final-Fantasy-Reihe](https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists). Die App überträgt dabei keine eigene Liste. Für diese Vorlage brauchst du keinen vollständigen Kartenkatalog. Eigene Textlisten bleiben verfügbar.
+
+Die Vorlage startet im geführten Training mit 40 Leben, 99 Karten und je einem separaten Commander. Lege deinen Commander beiseite und ziehe sieben. In der Kartenauswahl steht der Commander unter **Kommando**. Du kannst ihn einmal ausspielen, ohne eine Handkarte abzuziehen. Der Bot versucht seinen Commander zu wirken, sobald er ihn bezahlen kann.
+
+Das ist eine vereinfachte Übung. Für Sonderländer nimmt die Vorlage eine Manaeinheit aus ihrer Farbidentität an, ersatzweise aus den Deckfarben. Einsatzbedingungen und getappter Eintritt entfallen. Eigene einfache Spontanzauber und Hexereien lassen sich in der Hauptphase bezahlen und ablegen. Ihre Wirkung führst du am Tisch aus. Commander-Schaden, erneutes Wirken aus der Kommandozone, komplexe Effekte und automatische Markenstrategien fehlen. Die Spielstärke der beiden Decks ist im Prototyp nicht ausbalanciert.
+
+## Deckbilder erkennen
+
+1. Starte zuerst einen Decktest. Für Vorschläge zum Ausspielen nutze **Geführte Partie**. Richte dann unter **Tischkamera** die Vorschau aus und lerne die leere Matte ein.
+2. Öffne **Deckbilder erkennen**. Wähle mehrere eigene, eng zugeschnittene, aufrechte Kartenfotos gleichzeitig aus. Verwende den englischen Kartennamen ohne Sonderzeichen wie Doppelpunkt oder Schrägstrich als Dateinamen, zum Beispiel `Island.jpg`. Unterstützt werden JPEG, PNG und WebP bis 12 MB je Datei und maximal 150 verschiedene Namen. Pro Name zählt das erste passende Bild. Eine neue Auswahl ersetzt die vorige.
+3. Lege die Karten mit Abstand ins Feld. Die erste Stufe sucht Umrisse und zeigt die Anzahl an. Die zweite vergleicht entzerrte Ausschnitte des Kamerabilds mit deinen Referenzen. Bei einem wiederholten eindeutigen Treffer erscheint das eigene Foto. Wähle den Treffer oder drücke **V** für den ersten. **Enter** bestätigt, **Esc** verwirft. Das Bild einer ausgespielten Kreatur lässt sich am Tisch vergrößern.
+4. Überprüfe den Vorschlag. Bei unklaren Treffern helfen gleichmäßiges Licht, mehr Abstand zwischen den Karten und eine möglichst senkrechte Kamera. Der Kontrastregler startet bei 32. Bei aktivem Bildvergleich wird die reine Bewegung ins Feld nicht zusätzlich als Ausspielen angeboten. **M** ordnet bereits ausgespielte Kreaturen den Spalten für Tappen und Angreifen zu.
+
+Eigene Referenzen bleiben im Arbeitsspeicher des Tabs und werden beim Neustart einer Partie oder beim Neuladen verworfen. Speichere deine Originaldateien außerhalb des Projekts. Das Auswählen kopiert keine Bilder in Git.
+
+### Optionaler Modellvergleich ohne eigene Referenzbilder
+
+Mit Python ab 3.10 und Git im Projektordner einmalig unter Windows ausführen. Auf macOS und Linux funktioniert derselbe Aufruf mit `python3` anstelle von `py`.
+
+```powershell
+py scripts/setup-vision.py
+```
+
+Der Befehl erzeugt eine isolierte Umgebung unter `local-data/vision`, installiert [CollectorVision](https://github.com/HanClinto/CollectorVision) (AGPL-3.0) und ONNX Runtime und lädt Modell und Katalog für die Offline-Nutzung. Dafür werden GitHub, Python-Paketquellen und die Downloadquellen des Modells kontaktiert. Kein Qwen und kein kostenpflichtiger API-Schlüssel erforderlich.
+
+Mit `npm run dev` den localhost-Link öffnen oder `npm run phone` nutzen. **Deckbilder erkennen → CollectorVision lokal** einschalten. Bei fehlendem lokalem Fototreffer geht nur der zugeschnittene Kartenausschnitt an den lokalen Prozess auf dem PC. Das Modell liefert Kandidatennamen und Vergleichswerte. Ein unklarer Treffer oder ein Spitzenkandidat außerhalb des eigenen Decks wird verworfen. Ohne eigenes Referenzfoto zeigt die App den entzerrten Kameraausschnitt. Die Modellintegration ist experimentell.
+
 ## Was funktioniert schon?
 
 | Bereich | Was du ausprobieren kannst |

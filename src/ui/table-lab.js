@@ -1,3 +1,4 @@
+import { mountScanner } from "./visual-scanner.js";
 import { paymentHint, playInfo } from "../game/guided-turn.js";
 import { mountCardSearch } from "./card-search.js";
 import { createCardLookup } from "../services/scryfall.js";
@@ -40,8 +41,17 @@ export function mountLab(getState, setState) {
     <div><label><input type="checkbox" id="edit-field"> Feld anpassen</label>
     <button id="reset-field">Feld zurücksetzen</button></div>
     <p>Deck rechts, Hand unten. Unter „Feld anpassen“ die vier Ecken der Kreaturenzone ziehen. Zum Spielen Haken entfernen.</p>
-    <p id="signal">Kamera aus</p>
-    <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="48"></label>
+    <p id="signal" role="status">Kamera aus</p>
+    <label>Kontrast <input id="contrast" type="range" min="15" max="120" value="32"><output id="contrast-value">32</output></label>
+    <details id="visual-settings">
+      <summary>Deckbilder erkennen</summary>
+      <label><input id="visual-on" type="checkbox"> Bildvergleich aktiv</label>
+      <label><input id="visual-model" type="checkbox"> CollectorVision lokal · optional</label>
+      <label>Eigene Fotos · englischer Kartenname
+        <input id="references" type="file" multiple accept="image/png,image/webp,image/jpeg">
+      </label>
+    </details>
+    <p id="visual-info" role="status"></p><div id="visual-results"></div>
     <button id="bind-cards" disabled>M · Feldkarten zuordnen</button>
     <p>Leere Matte einlernen. Mehrere Karten nebeneinander ins Feld legen und M drücken. Nummern von links nach rechts prüfen. Für Einzelkarten neu kalibrieren.</p>
     <p id="identity"></p>
@@ -63,6 +73,7 @@ export function mountLab(getState, setState) {
 
   function clear(message = "Bereit für eine Bewegung") {
     queue.clear();
+    scanner.refresh();
     el("proposal").textContent = message;
     el("accept").disabled = el("reject").disabled = true;
     el("target").disabled = false;
@@ -159,12 +170,14 @@ export function mountLab(getState, setState) {
       return el(key === "+" ? "add-mark" : "remove-mark").click();
     }
     if (event.target.matches("select")) return;
+    if (key === "v") return scanner.first();
     if (key === "m") return el("bind-cards").click();
     if (key === "z") return el("undo").click();
     if (Object.hasOwn(shortcuts, key)) suggest(simulate(shortcuts[key][0]));
   });
   const search = mountCardSearch(panel, getState, suggest, createCardLookup());
-  const stop = connectCamera(panel, suggest, search, clear);
+  const scanner = mountScanner(panel,getState,suggest);
+  const stop = connectCamera(panel, suggest, search, clear, scanner);
   new MutationObserver(() => {
     if (panel.hidden) stop();
     clear();

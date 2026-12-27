@@ -39,5 +39,6 @@ export function prepareOpening(state, decks, random) {
     redraws:0, botRedraws:redraws, lands:[], landPlayed:false,
     pool:decks.player.entries.map(({card,count}) => ({card,count}))
   };
+  if (decks.player.commander) state.guided.pool.push({card:decks.player.commander,count:1,commander:true});
   state.log = [{turn:1,message:"Deck mischen und sieben Karten ziehen."}];
 }

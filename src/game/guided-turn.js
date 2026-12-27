@@ -28,10 +28,14 @@ export function openingChoice(state, redraw) {
 export function playInfo(state, index) {
   const entry = state.guided?.pool[index];
   if (!entry || !canPlay(state.phase)) return {error:"Nur in der Hauptphase"};
-  if (!state.players.player.handCount) return {error:"Hand leer"};
+  if (!entry.commander && !state.players.player.handCount) return {error:"Hand leer"};
   if (!entry.count) return {error:"Keine weitere Kopie im Deck"};
   const color = sourceColor(entry.card);
   if (color) return state.guided.landPlayed ? {error:"Land bereits gelegt"} : {color, cost:[]};
+  if (state.commanders?.player && /^(Instant|Sorcery)$/.test(entry.card.type)) {
+    const cost=payment(entry.card.mana,state.guided.lands);
+    return cost ? {cost,manual:true} : {error:"Mana fehlt oder Kosten nicht unterstützt"};
+  }
   if (!entry.card.creature || !/^\d+\/[1-9]\d*$/.test(entry.card.stats) || /\b(Land|Token)\b/.test(entry.card.type)) {
     return {error:"Kartentyp oder Werte nicht unterstützt"};
   }
@@ -40,16 +44,16 @@ export function playInfo(state, index) {
 }
 
 export function paymentHint(state,index) {
-  const {error,cost,color} = playInfo(state,index);
+  const {error,cost,color,manual} = playInfo(state,index);
   if (error) return error;
   if (color) return "Land legen";
-  if (!cost.length) return "Kostenlos";
-  return "Tappen · " + cost.map(i=> (i+1)+" "+state.guided.lands[i].color).join(", ");
+  const hint = cost.length ? "Tappen · " + cost.map(i=> (i+1)+" "+state.guided.lands[i].color).join(", ") : "Kostenlos";
+  return manual ? hint+" · Effekt am Tisch ausführen und Karte ablegen" : hint;
 }
 
 export function playPhysical(state,index,picture) {
   if (!Number.isInteger(index)) return state;
-  const {error,color,cost} = playInfo(state,index);
+  const {error,color,cost,manual} = playInfo(state,index);
   if (error || (picture !== undefined && (typeof picture !== "string" || !picture.startsWith("data:image/jpeg;base64,")))) return state;
   const {card} = state.guided.pool[index];
   const player = state.players.player;
@@ -57,8 +61,13 @@ export function playPhysical(state,index,picture) {
   const lands = state.guided.lands.map((land,i) => cost.includes(i) ? {...land,tapped:true} : land);
   if (color) lands.push({color, tapped:false});
   const next = { ...state, guided:{...state.guided, pool, lands, landPlayed:state.guided.landPlayed || !!color},
-    players:{...state.players,player:{...player,handCount:player.handCount-1}},
+    players:{...state.players,player:{...player,handCount:player.handCount-(state.guided.pool[index].commander ? 0 : 1)}},
     log:log(state,color ? "Land gelegt." : "Kreatur gespielt. Mana bezahlt · " + cost.length) };
+  if (manual) {
+    next.players.player.graveyardCount++;
+    next.log=log(state,"Zauber bezahlt · Effekt am Tisch ausführen und Karte ablegen.");
+    return next;
+  }
   if (color) return next;
   const id = state.nextCreatureId ?? 1;
   return offerResponse({...next,nextCreatureId:id+1},

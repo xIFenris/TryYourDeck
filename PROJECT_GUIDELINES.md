@@ -221,3 +221,9 @@ Erkennung liefert ausschließlich Kandidaten-Events. Ein Dispatcher stellt diese
 
 - `src/camera/table-alignment.js` richtet Kamera, Vorschau, Scan und Foto gemeinsam aus. Die vier Eckpunkte bleiben nur im Arbeitsspeicher. Beim Einstellen keine Bewegungen auslösen.
 - `src/recognition/table-zones.js` ordnet Kartenmittelpunkte dem Feld, der Hand oder dem Deck zu und gleicht schräge Spalten aus. Der Gestenstreifen bleibt außerhalb der Zonen. Nur synthetische Szenen in `tests/camera/field.test.js` verwenden.
+
+### Vorlagen und lokaler Bildvergleich
+
+- `server/precons.js` fragt ausschließlich die zwei festen öffentlichen MTGJSON-Vorlagen ab. Nur benötigte Metadaten in den Browser geben. Eigene Listen weder übertragen noch speichern. `tests/cards/presets.test.js` verwendet erfundene Datensätze.
+- `src/camera/card-crop.js` entnimmt einzelne Karten aus dem ausgerichteten Kamerabild. `src/recognition/visual-match.js` vergleicht lokale Merkmale und prüft Deckzugehörigkeit, Abstand zum zweiten Treffer und zeitliche Stabilität. `src/ui/visual-scanner.js` verwaltet Referenzen im Tab. Aktionen erfordern Bestätigung.
+- `server/vision.js` ist ausschließlich für gleichursprüngliche lokale PC-Anfragen mit einem einzelnen JPEG vorgesehen. `scripts/setup-vision.py` installiert die freiwillige Erweiterung separat. `scripts/vision-worker.py` nutzt beim Scannen nur den Offline-Katalog. Keine Kameraausschnitte, Dateinamen oder Treffer protokollieren. Kein Modell oder Bild in Git. Synthetische Prüfung in `tests/camera/visual.test.js`.

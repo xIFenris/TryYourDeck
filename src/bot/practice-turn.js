@@ -3,7 +3,7 @@ import { resolveTargeted } from "../game/targeted-spell.js";
 import { reserveMana } from "./reactions.js";
 import { startBotCombat, finishPractice } from "../game/practice-combat.js";
 import { drawForBot } from "../decks/session.js";
-import { mainOptions } from "./strategy.js";
+import { mainOptions, sourceColor } from "./strategy.js";
 
 function finish(state) {
   return state.botDeck.sparring ? startBotCombat(state) : finishPractice(state);
@@ -25,6 +25,15 @@ function planNext(drawn, allowLand) {
   const targeted = drawn.guided && planTarget(deck.hand,deck.lands,drawn.creatures,
     drawn.players.player.life,allowLand,deck.style);
   if (targeted && targeted.priority > 1) return applyPlan(drawn,targeted);
+  if (drawn.guided && deck.commander) {
+    const withCommander = [...deck.hand,deck.commander];
+    const plan = mainOptions(withCommander.filter((c,i)=>i===deck.hand.length || !c.creature),
+      deck.lands,deck.style,allowLand)[0];
+    if (plan.spell) {
+      const land = plan.land && {...plan.land,index:deck.hand.findIndex(c=>sourceColor(c)===plan.land.color)};
+      return applyPlan(drawn,{land,spell:{...plan.spell,index:deck.hand.length,commander:true}});
+    }
+  }
   const plans = mainOptions(deck.hand, deck.lands, deck.style, allowLand);
   let options = plans;
   if (drawn.guided && deck.hand.some(card=>card.counterCreature)) {
@@ -56,7 +65,7 @@ function applyPlan(drawn, {land,spell}) {
   const log = [...drawn.log];
   if (land) {
     lands.push({ card:deck.hand[land.index], color:land.color, tapped:false });
-    log.unshift({turn:drawn.turn, message:"Bot legt ein Standardland."});
+    log.unshift({turn:drawn.turn, message:"Bot legt ein Land."});
   }
   const hand = deck.hand.filter((_,i) => i !== land?.index && i !== spell?.index);
   const bot = { ...drawn.players.bot, handCount:hand.length };
@@ -64,7 +73,8 @@ function applyPlan(drawn, {land,spell}) {
   const next = { ...drawn, attackers:[], botDeck, players:{...drawn.players,bot}, log };
   if (!spell) return finish(next);
   for (const i of spell.cost) lands[i].tapped = true;
-  botDeck.pending = deck.hand[spell.index];
+  botDeck.pending = spell.commander ? deck.commander : deck.hand[spell.index];
+  if (spell.commander) botDeck.commander = null;
   if (spell.target) botDeck.target = spell.target;
   log.unshift({turn:drawn.turn, message:spell.target ? "Bot wirkt einen gezielten Zauber." : "Bot schlägt eine Kreatur vor. Deine Reaktion?"});
   return { ...next, phase:"BOT_RESPONSE" };

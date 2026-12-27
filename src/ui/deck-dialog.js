@@ -9,6 +9,8 @@ export function mountDeckDialog(onStart) {
     <form autocomplete="off">
       <header><h2>Decktest</h2><button type="button" id="cancel-decks">Schließen</button></header>
       <p>Listen bleiben in diesem Tab. Leere Seiten verwenden die Demo. Ein neuer Test setzt den Tisch zurück.</p>
+      <button type="button" id="precons">Scions &amp; Spellcraft gegen Counter Blitz laden</button>
+      <p id="preset-info" role="status">Lädt zwei öffentliche Listen von MTGJSON. Je 99 Karten plus Commander. Vereinfachtes Training.</p>
       <div class="deck-lists"></div>
       <p><label><input id="guided" type="checkbox"> Geführte Partie · beide Listen nötig · Kampf und mehrere Kreaturen pro Zug</label>
       <select id="first" disabled aria-label="Startspieler"><option value="player">Du beginnst</option><option value="bot">Bot beginnt</option></select></p>
@@ -40,10 +42,36 @@ export function mountDeckDialog(onStart) {
     validate();
   };
   const drafts = {};
-  let catalog;
+  const presets = form.querySelector("#precons");
+  const info = form.querySelector("#preset-info");
+  let catalog,loading=false;
+  presets.onclick = async () => {
+    if (loading) return;
+    loading = presets.disabled = submit.disabled = true;
+    const before = Object.values(drafts).map(f=>f.input.value);
+    info.textContent = "Lade Decks von MTGJSON …";
+    try {
+      const response = await fetch("/precons.json",{cache:"no-store"});
+      if (!response.ok) throw Error();
+      const decks = await response.json();
+      const fields = Object.values(drafts);
+      if (!dialog.open || fields.some((f,i)=>f.input.value!==before[i] || f.loading)) throw Error();
+      fields.forEach((f,i)=>{
+        f.preset=decks[i];
+        f.error="";
+        f.input.value=f.preset.entries.map(e=>e.count+" "+e.card.name).join("\n");
+      });
+      if (!guided.checked) guided.click();
+      guided.disabled=true;
+      form.querySelector("#style").value="midrange";
+      info.textContent="Commander separat · 40 Leben · Sonderländer vereinfacht. Bearbeiten einer Liste löst die Vorlage dieser Seite.";
+    } catch { info.textContent="Vorlagen nicht geladen. Verbindung prüfen oder eigene Listen einfügen."; }
+    finally { loading=presets.disabled=false; validate(); }
+  };
   function validate() {
     submit.disabled = true;
-    if (!catalog) return;
+    if (loading) return;
+    guided.disabled=Object.values(drafts).some(f=>!!f.preset);
     let count = 0, valid = true;
     for (const [side, field] of Object.entries(drafts)) {
       field.deck = null;
@@ -58,6 +86,12 @@ export function mountDeckDialog(onStart) {
         continue;
       }
       count++;
+      if (field.preset) {
+        field.deck=field.preset;
+        field.info.textContent="99 Karten + "+field.deck.commander.name;
+        continue;
+      }
+      if (!catalog) { valid=false; continue; }
       const deck = parseDeck(text, catalog);
       if (deck.errors.length) {
         valid = false;
@@ -88,10 +122,11 @@ export function mountDeckDialog(onStart) {
     const input = column.querySelector("textarea");
     const file = column.querySelector("input");
     const field = drafts[side] = {input, info: column.querySelector("p")};
-    input.oninput = () => { field.error = ""; validate(); };
+    input.oninput = () => { field.preset=null; field.error = ""; validate(); };
     file.onchange = async () => {
       const selected = file.files[0];
       if (!selected) return;
+      field.preset=null;
       field.loading = input.disabled = file.disabled = true;
       field.error = "";
       validate();
@@ -121,6 +156,6 @@ export function mountDeckDialog(onStart) {
       catalog = await loadCatalog();
       status.textContent = "Sieben Startkarten · Keine Formatprüfung · Ohne Training zieht der Bot per Klick";
       validate();
-    } catch { status.textContent = "Bitte npm run cards ausführen und neu laden."; }
+    } catch { status.textContent = "Eigene Listen benötigen npm run cards. Die Vorlagen funktionieren auch ohne Katalog."; }
   };
 }

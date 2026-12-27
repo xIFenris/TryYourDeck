@@ -42,3 +42,8 @@ body:has(#lab:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) 3
 .my-zones {pointer-events:none}
 .my-zones > * {pointer-events:auto}
 #preview.editing {touch-action:none;cursor:crosshair;outline:2px solid #65ffce;max-height:60vh}
+#visual-settings {border:1px solid #46544b;padding:8px;border-radius:8px}
+#visual-settings summary {cursor:pointer;color:#81d2b3}
+#references {width:100%;font-size:12px}
+#visual-results button {display:flex;align-items:center;text-align:left;gap:8px;width:100%}
+#visual-results img {width:54px;height:76px;object-fit:contain}
